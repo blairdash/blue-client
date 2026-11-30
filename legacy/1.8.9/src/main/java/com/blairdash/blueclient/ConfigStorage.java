@@ -95,6 +95,9 @@ public class ConfigStorage {
         int[] infoX = ModConfig.infoX.clone();
         int[] infoY = ModConfig.infoY.clone();
 
+        java.util.Map<String, Integer> armorOpts = new java.util.HashMap<String, Integer>(ModConfig.armorOpts);
+        String nickHiderName = ModConfig.nickHiderName;
+
         // extra mods
         java.util.Map<String, Boolean> extraEnabled = new java.util.HashMap<String, Boolean>(ModConfig.extraEnabled);
         java.util.Map<String, Integer> extraMode = new java.util.HashMap<String, Integer>(ModConfig.extraMode);
@@ -168,6 +171,8 @@ public class ConfigStorage {
             if (data.infoEnabled != null && data.infoEnabled.length == ModConfig.INFO_COUNT) ModConfig.infoEnabled = data.infoEnabled;
             if (data.infoX != null && data.infoX.length == ModConfig.INFO_COUNT) ModConfig.infoX = data.infoX;
             if (data.infoY != null && data.infoY.length == ModConfig.INFO_COUNT) ModConfig.infoY = data.infoY;
+            if (data.armorOpts != null) ModConfig.armorOpts = data.armorOpts;
+            if (data.nickHiderName != null && !data.nickHiderName.trim().isEmpty()) ModConfig.nickHiderName = data.nickHiderName;
             if (data.extraEnabled != null) ModConfig.extraEnabled = data.extraEnabled;
             if (data.extraMode != null) ModConfig.extraMode = data.extraMode;
             if (data.extraX != null) ModConfig.extraX = data.extraX;

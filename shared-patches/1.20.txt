@@ -1,5 +1,5 @@
 # patches for the 1.20 line
-client/java/com/blairdash/blueclient/features/ArmorHud.java	ctx.drawStackOverlay(client.textRenderer, stack, iconX, rowY)	ctx.drawItemInSlot(client.textRenderer, stack, iconX, rowY)
+client/java/com/blairdash/blueclient/features/ArmorHud.java	ctx.drawStackOverlay(client.textRenderer, stack, x, y)	ctx.drawItemInSlot(client.textRenderer, stack, x, y)
 client/java/com/blairdash/blueclient/mods/VisualMods.java	ctx.drawStackOverlay(c.textRenderer, s, ix, iy)	ctx.drawItemInSlot(c.textRenderer, s, ix, iy)
 client/java/com/blairdash/blueclient/features/CheatWatch.java	p.isGliding()	p.isFallFlying()
 client/java/com/blairdash/blueclient/mods/BlueMods.java	p.isGliding()	p.isFallFlying()
@@ -12,3 +12,6 @@ client/java/com/blairdash/blueclient/mods/VisualMods.java	SoundEvents.ITEM_TRIDE
 client/java/com/blairdash/blueclient/mods/HudMods.java	EntityAttributes.MOVEMENT_SPEED	EntityAttributes.GENERIC_MOVEMENT_SPEED
 client/java/com/blairdash/blueclient/BlueClientInit.java	public void onInitializeClient() {	public void onInitializeClient() { if (Boolean.getBoolean("blueclient.audit")) net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(mc -> { try { org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit(); } catch (Throwable t) { System.out.println("[blueclient] audit: " + t); } });
 client/java/com/blairdash/blueclient/mods/TipLines.java	ctx.drawStackOverlay(tr, s, sx, sy)	ctx.drawItemInSlot(tr, s, sx, sy)
+client/java/com/blairdash/blueclient/mods/VisualMods.java	dye.getEntityColor()	dye.getFireworkColor()
+client/java/com/blairdash/blueclient/gui/BluePause.java	c.getMatrices().pushMatrix(); c.getMatrices().scale(k, k);	c.getMatrices().push(); c.getMatrices().scale(k, k, 1f);
+client/java/com/blairdash/blueclient/gui/BluePause.java	c.getMatrices().popMatrix();	c.getMatrices().pop();

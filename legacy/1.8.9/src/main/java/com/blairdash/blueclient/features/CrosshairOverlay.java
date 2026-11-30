@@ -3,9 +3,12 @@ package com.blairdash.blueclient.features;
 import com.blairdash.blueclient.ModConfig;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.WorldRenderer;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemBow;
@@ -31,6 +34,8 @@ public class CrosshairOverlay {
         if (mc.gameSettings.thirdPersonView != 0 && !CrosshairData.b("show_f5")) return;
 
         event.setCanceled(true); // suppress vanilla's crosshair; we draw our own below
+        CrosshairRenderer.guiScale = event.resolution.getScaleFactor();
+        CrosshairRenderer.hearts = mc.thePlayer.getHealth() / 2f;
         draw(mc, event.resolution.getScaledWidth(), event.resolution.getScaledHeight(), event.partialTicks);
     }
 
@@ -39,8 +44,9 @@ public class CrosshairOverlay {
         MovingObjectPosition t = mc.objectMouseOver;
         if (t == null || t.typeOfHit != MovingObjectPosition.MovingObjectType.ENTITY || t.entityHit == null) return 0;
         Entity e = t.entityHit;
-        if (e instanceof EntityPlayer && sameTeam(mc, e) && CrosshairData.b("friendly")) return 1;
-        if (CrosshairData.b("enemy") && (e instanceof IMob || (e instanceof EntityPlayer && !sameTeam(mc, e)))) return 2;
+        boolean friend = (e instanceof EntityPlayer && sameTeam(mc, e)) || (e instanceof EntityLivingBase && !(e instanceof EntityPlayer) && !(e instanceof IMob));
+        if (friend && CrosshairData.b("friendly")) return 1;
+        if (CrosshairData.b("enemy") && (e instanceof IMob || (e instanceof EntityPlayer && !sameTeam(mc, e) && !e.isInvisibleToPlayer(mc.thePlayer)))) return 2;
         return 0;
     }
 
@@ -54,11 +60,32 @@ public class CrosshairOverlay {
         double dyn = CrosshairRenderer.dynamic(bow, bow ? mc.thePlayer.getItemInUseDuration() : 0, mc.thePlayer.getSwingProgress(partialTicks));
         List<int[]> rects = CrosshairRenderer.build(screenWidth / 2, screenHeight / 2, pickProfile(mc), dyn);
 
+        GlStateManager.disableTexture2D();
         GlStateManager.enableBlend();
+        int mode = -1; // 0 plain alpha blend, 1 vanilla inverting blend
+        for (int[] r : rects) {
+            int want = r.length > 5 && r[5] == 1 ? 1 : 0;
+            if (want != mode) {
+                mode = want;
+                if (want == 1) GlStateManager.tryBlendFuncSeparate(GL11.GL_ONE_MINUS_DST_COLOR, GL11.GL_ONE_MINUS_SRC_COLOR, 1, 0);
+                else GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
+            }
+            fill(r[0], r[1], r[2], r[3], r.length > 4 ? r[4] : 0xFFFFFFFF);
+        }
         GlStateManager.tryBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, 1, 0);
-        GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        for (int[] r : rects) Gui.drawRect(r[0], r[1], r[2], r[3], r.length > 4 ? r[4] : 0xFFFFFFFF);
+        GlStateManager.enableTexture2D();
         GlStateManager.disableBlend();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F); // Gui.drawRect leaves the crosshair colour bound; it tinted the hotbar/hearts
     }
-}
+
+    private static void fill(int x1, int y1, int x2, int y2, int argb) {
+        GlStateManager.color(((argb >> 16) & 255) / 255f, ((argb >> 8) & 255) / 255f, (argb & 255) / 255f, ((argb >>> 24) & 255) / 255f);
+        Tessellator tess = Tessellator.getInstance();
+        WorldRenderer wr = tess.getWorldRenderer();
+        wr.begin(7, DefaultVertexFormats.POSITION);
+        wr.pos(x1, y2, 0).endVertex();
+        wr.pos(x2, y2, 0).endVertex();
+        wr.pos(x2, y1, 0).endVertex();
+        wr.pos(x1, y1, 0).endVertex();
+        tess.draw();
+    }}

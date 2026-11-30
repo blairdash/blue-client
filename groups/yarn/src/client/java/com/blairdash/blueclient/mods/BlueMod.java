@@ -30,6 +30,10 @@ public abstract class BlueMod {
     protected Setting num(String id, String label, double min, double max, int dec, double def) { Setting s = Setting.num(id, label, min, max, dec, def); settings.add(s); return s; }
     protected Setting choice(String id, String label, int def, String... o) { Setting s = Setting.choice(id, label, def, o); settings.add(s); return s; }
     protected Setting color(String id, String label, int def) { Setting s = Setting.color(id, label, def); settings.add(s); return s; }
+    protected Setting text(String id, String label, String def) { Setting s = Setting.text(id, label, def); settings.add(s); return s; }
+
+    /** Settings tagged with a group are only shown while it equals this (e.g. a mode switch). */
+    public String activeGroup() { return null; }
 
     // --- behaviour -------------------------------------------------------
     /** Called every client tick while in a world, whether or not the mod is enabled. */

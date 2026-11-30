@@ -18,3 +18,7 @@ client/java/com/blairdash/blueclient/gui/SessionSwap.java	import net.minecraft.c
 client/java/com/blairdash/blueclient/gui/SessionSwap.java	toUuid(s.uuid), s.accessToken, Optional.empty(), Optional.empty());	s.uuid, s.accessToken, Optional.empty(), Optional.empty(), Session.AccountType.MSA);
 client/java/com/blairdash/blueclient/mixin/SessionAccessor.java	import net.minecraft.client.session.ProfileKeys;	import net.minecraft.client.util.ProfileKeys;
 client/java/com/blairdash/blueclient/mixin/SessionAccessor.java	import net.minecraft.client.session.Session;	import net.minecraft.client.util.Session;
+client/java/com/blairdash/blueclient/mods/PerfFlags.java	Blocks.SHORT_GRASS	Blocks.GRASS
+client/java/com/blairdash/blueclient/mixin/GameMenuScreenMixin.java	private void blue$noBlur(DrawContext c, int mx, int my, float delta, CallbackInfo ci) {	private void blue$noBlur(DrawContext c, CallbackInfo ci) {
+
+client/java/com/blairdash/blueclient/gui/BluePause.java	b.setDimensions(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(bh * k)));	b.setWidth(Math.max(1, Math.round(w * k))); ((com.blairdash.blueclient.mixin.ClickableWidgetHeight) b).blue$height(Math.max(1, Math.round(bh * k)));

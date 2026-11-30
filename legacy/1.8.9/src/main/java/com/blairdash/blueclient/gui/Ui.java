@@ -27,8 +27,14 @@ final class Ui {
     static final int SELECTED = 0xFF17233F;
     static final int FIELD = 0xFF0B0E17;
     static final int TRACK_OFF = 0xFF232C47;
-    static final int ACCENT = 0xFF3D8BFF;
-    static final int ACCENT_DARK = 0xFF2A6FE0;
+    static int ACCENT = 0xFF3D8BFF;
+    static int ACCENT_DARK = 0xFF2A6FE0;
+    static { applyAccent(); }
+    static void applyAccent() {
+        int a = BlueMenuConfig.accent() & 0xFFFFFF;
+        ACCENT = 0xFF000000 | a;
+        ACCENT_DARK = 0xFF000000 | ((int) (((a >> 16) & 255) * 0.85) << 16) | ((int) (((a >> 8) & 255) * 0.85) << 8) | (int) ((a & 255) * 0.85);
+    }
     static final int GOOD = 0xFF2FD27A;
     static final int GOOD_HOVER = 0xFF4BE08F;
     static final int BAD = 0xFFFF6B6B;

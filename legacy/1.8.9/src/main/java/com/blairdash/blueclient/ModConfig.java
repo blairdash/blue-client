@@ -23,6 +23,10 @@ public class ModConfig {
 
     public static boolean potionHudEnabled = true;
     public static boolean armorHudEnabled = true;
+    /** Armor HUD options by key (see features/ArmorHud for the keys and defaults): mode, horizontal and the Armor HUD mode options. */
+    public static java.util.Map<String, Integer> armorOpts = new java.util.HashMap<String, Integer>();
+    /** Nick Hider: the name shown instead of yours (chat, scoreboard, tab list, disconnect messages). */
+    public static String nickHiderName = "You";
 
     // Leftover from the dropped Cheat Watch feature; unused. Safe to delete
     // once you're sure no file references it.

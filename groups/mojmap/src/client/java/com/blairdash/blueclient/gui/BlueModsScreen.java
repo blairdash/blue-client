@@ -81,7 +81,7 @@ public class BlueModsScreen extends BlueScreen {
     @Override
     protected void draw(GuiGraphicsExtractor c, int mx, int my, float delta) {
         drawVanilla(c, mx, my, delta);
-        c.fill(0, 0, width, height, 0xCC070A12);
+        c.fill(0, 0, width + 4, height + 4, 0xCC070A12);
         Ui.text(c, font, "Mods", left(), 20, Ui.TEXT);
         Ui.text(c, font, "Showing " + mods.size() + " mods", left(), 36, Ui.MUTED);
 

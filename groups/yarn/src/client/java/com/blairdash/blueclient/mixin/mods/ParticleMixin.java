@@ -15,6 +15,17 @@ public class ParticleMixin {
     @Inject(method = "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;", at = @At("HEAD"), cancellable = true)
     private void blue$amount(ParticleEffect effect, double x, double y, double z, double vx, double vy, double vz, CallbackInfoReturnable<Particle> cir) {
         if (effect.getType() == net.minecraft.particle.ParticleTypes.FIREWORK) return; // vanilla casts this result, never cancel it
+        if (com.blairdash.blueclient.mods.PerfFlags.particleOverBudget()) { cir.setReturnValue(null); return; }
+        if (com.blairdash.blueclient.mods.PerfFlags.behindCull) {
+            var pl0 = net.minecraft.client.MinecraftClient.getInstance().player;
+            if (pl0 != null) {
+                double ax = x - pl0.getX(), ay = y - pl0.getEyeY(), az = z - pl0.getZ(), dd = ax * ax + ay * ay + az * az;
+                if (dd > 144) {   // only particles more than 12 blocks away
+                    var look = pl0.getRotationVec(1.0f);
+                    if (ax * look.x + ay * look.y + az * look.z < -0.2 * Math.sqrt(dd)) { cir.setReturnValue(null); return; }
+                }
+            }
+        }
         BlueMod fb = VisualMods.active("fps_boost");
         if (fb != null && fb.setting("particle_dist").n > 0) {
             var pl = net.minecraft.client.MinecraftClient.getInstance().player;
@@ -34,3 +45,4 @@ public class ParticleMixin {
         }
     }
 }
+

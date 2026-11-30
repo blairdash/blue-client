@@ -15,10 +15,16 @@
     "NickHiderMixin",
     "NickHiderTabMixin",
     "NickHiderNameMixin",
+    "NickHiderDisconnectMixin",
     "EntityCullMixin",
+    "PerfLabelMixin",
+    "PerfFeaturesMixin",
+    "PerfPortalMixin",
+    "PerfFoliageMixin",
     "HudCooldownAccessor",
     "HudCooldownEntryAccessor",
     "HudHungerAccessor",
     "TooltipMarkerMixin"
   ]
 }
+

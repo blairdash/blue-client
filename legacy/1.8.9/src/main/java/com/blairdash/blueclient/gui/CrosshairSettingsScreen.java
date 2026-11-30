@@ -14,6 +14,7 @@ import org.lwjgl.input.Keyboard;
 /** Custom crosshair settings (right-click the Crosshair toggle in the main menu). Tabs: Normal / Friendly / Enemy. */
 public class CrosshairSettingsScreen extends GuiScreen {
     private static int tabIdx = 0;
+    private static final int ROWS = 10;
     private final GuiScreen parent;
 
     private static final class Ctl {
@@ -37,40 +38,49 @@ public class CrosshairSettingsScreen extends GuiScreen {
         ctls.clear();
         // column 1
         ctls.add(new Ctl("shape", "Shape", CrosshairData.CHOICE, false));
+        ctls.add(new Ctl("scale_mode", "Scale mode", CrosshairData.CHOICE, false));
         ctls.add(new Ctl("scale", "Scale", CrosshairData.NUM, false));
         ctls.add(new Ctl("color", "Color", CrosshairData.COLOR, false));
-        ctls.add(new Ctl("size", "Size", CrosshairData.NUM, false));
+        ctls.add(new Ctl("size", "Width", CrosshairData.NUM, false));
+        ctls.add(new Ctl("height", "Height (0=same)", CrosshairData.NUM, false));
         ctls.add(new Ctl("thickness", "Thickness", CrosshairData.NUM, false));
         ctls.add(new Ctl("gap", "Gap", CrosshairData.NUM, false));
+        ctls.add(new Ctl("custom", "Pixel crosshair", CrosshairData.BOOL, false));
         // column 2
         ctls.add(new Ctl("dot", "Center dot", CrosshairData.BOOL, false));
         ctls.add(new Ctl("dot_size", "Dot size", CrosshairData.NUM, false));
+        ctls.add(new Ctl("dot_circle", "Round dot", CrosshairData.BOOL, false));
+        ctls.add(new Ctl("vanilla_blending", "Vanilla blending", CrosshairData.BOOL, false));
+        ctls.add(new Ctl("dot_outline", "Dot outline", CrosshairData.BOOL, false));
+        ctls.add(new Ctl("dot_dynamic", "Dot spreads", CrosshairData.BOOL, false));
+        ctls.add(new Ctl("dot_custom_color", "Own dot color", CrosshairData.BOOL, false));
+        ctls.add(new Ctl("dot_color", "Dot color", CrosshairData.COLOR, false));
         ctls.add(new Ctl("outline", "Outline", CrosshairData.BOOL, false));
         ctls.add(new Ctl("outline_color", "Outl. color", CrosshairData.COLOR, false));
-        ctls.add(new Ctl("outline_thickness", "Outl. thick", CrosshairData.NUM, false));
-        ctls.add(new Ctl("custom", "Pixel crosshair", CrosshairData.BOOL, false));
         // column 3
+        ctls.add(new Ctl("outline_thickness", "Outl. thick", CrosshairData.NUM, false));
         ctls.add(new Ctl("preset", "Preset", CrosshairData.CHOICE, true));
         ctls.add(new Ctl("dyn_bow", "Bow spread", CrosshairData.NUM, true));
         ctls.add(new Ctl("dyn_attack", "Swing spread", CrosshairData.NUM, true));
         ctls.add(new Ctl("enemy", "Enemy crosshair", CrosshairData.BOOL, true));
         ctls.add(new Ctl("friendly", "Friendly crosshair", CrosshairData.BOOL, true));
         ctls.add(new Ctl("show_f5", "Show in F5", CrosshairData.BOOL, true));
-
+        ctls.add(new Ctl("health_shift", "Health color", CrosshairData.BOOL, true));
+        ctls.add(new Ctl("health_threshold", "Low health (hearts)", CrosshairData.NUM, true));
         int colW = 138, gap = 6;
         int total = colW * 3 + gap * 2;
         int x0 = this.width / 2 - total / 2;
         for (int i = 0; i < 3; i++) {
-            this.buttonList.add(new GuiButton(10 + i, x0 + i * (colW + gap), 22, colW, 20, new String[] { "Normal", "Friendly", "Enemy" }[i]));
+            this.buttonList.add(new GuiButton(10 + i, x0 + i * (colW + gap), 20, colW, 20, new String[] { "Normal", "Friendly", "Enemy" }[i]));
         }
         ((GuiButton) this.buttonList.get(tabIdx)).enabled = false;
         for (int i = 0; i < ctls.size(); i++) {
             Ctl c = ctls.get(i);
-            int col = i / 6, row = i % 6;
-            int x = x0 + col * (colW + gap), y = 50 + row * 22;
+            int col = i / ROWS, row = i % ROWS;
+            int x = x0 + col * (colW + gap), y = 46 + row * 20;
             if (c.id.equals("preset") && tabIdx != 0) continue;
             if (c.kind == CrosshairData.NUM || c.kind == CrosshairData.COLOR) {
-                c.field = new GuiTextField(100 + i, this.fontRendererObj, x + 68, y, colW - 68, 20);
+                c.field = new GuiTextField(100 + i, this.fontRendererObj, x + 84, y, colW - 84, 20);
                 c.field.setMaxStringLength(c.kind == CrosshairData.COLOR ? 8 : 6);
                 c.field.setText(c.kind == CrosshairData.COLOR ? String.format("%08X", CrosshairData.col(key(c)))
                         : (CrosshairData.n(key(c)) == Math.rint(CrosshairData.n(key(c))) ? String.valueOf((long) CrosshairData.n(key(c))) : String.valueOf((float) CrosshairData.n(key(c)))));
@@ -79,18 +89,21 @@ public class CrosshairSettingsScreen extends GuiScreen {
                 this.buttonList.add(c.button);
             }
         }
-        int by = 50 + 6 * 22 + 8;
+        int by = 46 + ROWS * 20 + 4;
         this.buttonList.add(new GuiButton(20, x0, by, 100, 20, "Pixel editor"));
         this.buttonList.add(new GuiButton(21, x0 + 106, by, 100, 20, "Copy my code"));
         this.buttonList.add(new GuiButton(22, x0 + 212, by, 100, 20, "Paste a code"));
         this.buttonList.add(new GuiButton(23, x0 + total - 100, by, 100, 20, "Done"));
     }
 
+    private static String[] options(Ctl c) { return c.id.equals("scale_mode") ? CrosshairData.SCALE_MODES : CrosshairData.SHAPES; }
+
     private String buttonText(Ctl c) {
         String k = key(c);
         if (c.kind == CrosshairData.BOOL) return c.label + ": " + (CrosshairData.b(k) ? "ON" : "OFF");
         if (c.id.equals("preset")) return "Preset: " + CrosshairPresets.NAMES[Math.max(0, Math.min(CrosshairPresets.NAMES.length - 1, CrosshairData.i("preset")))];
-        return c.label + ": " + CrosshairData.SHAPES[Math.max(0, Math.min(CrosshairData.SHAPES.length - 1, CrosshairData.i(k)))];
+        String[] o = options(c);
+        return c.label + ": " + o[Math.max(0, Math.min(o.length - 1, CrosshairData.i(k)))];
     }
 
     @Override
@@ -122,7 +135,7 @@ public class CrosshairSettingsScreen extends GuiScreen {
                 CrosshairData.save();
                 initGui();
                 return;
-            } else CrosshairData.set(k, (CrosshairData.i(k) + 1) % CrosshairData.SHAPES.length);
+            } else CrosshairData.set(k, (CrosshairData.i(k) + 1) % options(c).length);
             b.displayString = buttonText(c);
         }
     }
@@ -165,11 +178,11 @@ public class CrosshairSettingsScreen extends GuiScreen {
         for (int i = 0; i < ctls.size(); i++) {
             Ctl c = ctls.get(i);
             if (c.field == null) continue;
-            int col = i / 6, row = i % 6;
-            drawString(this.fontRendererObj, c.label, x0 + col * (colW + gap), 50 + row * 22 + 6, 0xFFAAAAAA);
+            int col = i / ROWS, row = i % ROWS;
+            drawString(this.fontRendererObj, c.label, x0 + col * (colW + gap), 46 + row * 20 + 6, 0xFFAAAAAA);
             c.field.drawTextBox();
         }
-        if (System.currentTimeMillis() < statusUntil) drawCenteredString(this.fontRendererObj, status, this.width / 2, 50 + 6 * 22 + 34, 0xFF55FF55);
+        if (System.currentTimeMillis() < statusUntil) drawCenteredString(this.fontRendererObj, status, this.width / 2, 46 + ROWS * 20 + 30, 0xFF55FF55);
         super.drawScreen(mx, my, pt);
     }
 }

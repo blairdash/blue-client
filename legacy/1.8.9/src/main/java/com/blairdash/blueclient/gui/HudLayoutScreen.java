@@ -102,7 +102,7 @@ final class HudLayoutScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mx, int my, float partialTicks) {
-        Ui.fill(0, 0, width, height, 0x55050810);
+        Ui.fill(0, 0, width + 4, height + 4, 0x55050810);
 
         if (dragging >= 0) {
             if (snappedX) Ui.fill(width / 2, 0, width / 2 + 1, height, 0x663D8BFF);

@@ -89,12 +89,15 @@ public class BlueClientMod {
         MinecraftForge.EVENT_BUS.register(new com.blairdash.blueclient.features.ExtraMods());
         MinecraftForge.EVENT_BUS.register(new com.blairdash.blueclient.handler.MenuReplaceHandler());
         MinecraftForge.EVENT_BUS.register(new com.blairdash.blueclient.handler.RankNametags());
+        MinecraftForge.EVENT_BUS.register(new com.blairdash.blueclient.gui.BluePauseHandler());
         MinecraftForge.EVENT_BUS.register(new MenuKeyHandler());
         MinecraftForge.EVENT_BUS.register(new MotionBlurHandler());
         MinecraftForge.EVENT_BUS.register(new SelfNametagHandler());
         MinecraftForge.EVENT_BUS.register(new com.blairdash.blueclient.handler.RenderStateFixes());
         MinecraftForge.EVENT_BUS.register(new com.blairdash.blueclient.handler.WorldTweakHandler());
+        MinecraftForge.EVENT_BUS.register(new com.blairdash.blueclient.handler.HitboxTint());
 
         LOGGER.info("Blue Client (1.8.9) init");
     }
 }
+

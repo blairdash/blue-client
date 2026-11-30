@@ -2,7 +2,7 @@ package com.blairdash.blueclient.mods;
 
 /** One configurable value of a mod: a toggle, a slider, a list of choices, or a color swatch. */
 public final class Setting {
-    public enum Kind { BOOL, NUM, CHOICE, COLOR }
+    public enum Kind { BOOL, NUM, CHOICE, COLOR, TEXT }
 
     /** Swatches offered by COLOR settings (ARGB). */
     public static final int[] PALETTE = {
@@ -11,12 +11,15 @@ public final class Setting {
 
     public final String id, label;
     public final Kind kind;
+    public String group;            // shown only while the mod's activeGroup() matches (null = always)
     public boolean hidden;          // saved but not shown in the options screen
 
     public boolean b;
     public double n;
     public int idx;
     public int color;
+    public String text = "";
+    private String defText = "";
 
     public double min, max;
     public int decimals;
@@ -52,11 +55,20 @@ public final class Setting {
         return new Setting(id, label, Kind.COLOR, false, 0, 0, def);
     }
 
+    /** Free text the player types in (e.g. a replacement name). */
+    public static Setting text(String id, String label, String def) {
+        Setting s = new Setting(id, label, Kind.TEXT, false, 0, 0, 0);
+        s.text = def; s.defText = def;
+        return s;
+    }
+
     public Setting hidden() { this.hidden = true; return this; }
+
+    public Setting grp(String g) { this.group = g; return this; }
 
     public String choiceText() { return options[Math.max(0, Math.min(idx, options.length - 1))]; }
 
-    public void reset() { b = defB; n = defN; idx = defIdx; color = defColor; }
+    public void reset() { b = defB; n = defN; idx = defIdx; color = defColor; text = defText; }
 
     /** Value for JSON. */
     public Object export() {
@@ -64,6 +76,7 @@ public final class Setting {
             case BOOL: return b;
             case NUM: return n;
             case CHOICE: return idx;
+            case TEXT: return text;
             default: return color;
         }
     }
@@ -76,6 +89,7 @@ public final class Setting {
                 case BOOL: b = o instanceof Boolean ? (Boolean) o : Boolean.parseBoolean(o.toString()); break;
                 case NUM: n = Math.max(min, Math.min(max, ((Number) o).doubleValue())); break;
                 case CHOICE: idx = Math.max(0, Math.min(options.length - 1, ((Number) o).intValue())); break;
+                case TEXT: text = o.toString(); break;
                 default: color = ((Number) o).intValue(); break;
             }
         } catch (RuntimeException ignored) { }

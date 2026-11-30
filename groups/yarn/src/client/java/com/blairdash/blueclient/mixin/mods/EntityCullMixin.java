@@ -1,6 +1,7 @@
 package com.blairdash.blueclient.mixin.mods;
 
 import com.blairdash.blueclient.mods.BlueMod;
+import com.blairdash.blueclient.mods.PerfFlags;
 import com.blairdash.blueclient.mods.VisualMods;
 import net.minecraft.client.render.Frustum;
 import net.minecraft.client.render.entity.EntityRenderer;
@@ -22,6 +23,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class EntityCullMixin {
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true, require = 0)
     private void blue$cull(Entity e, Frustum frustum, double camX, double camY, double camZ, CallbackInfoReturnable<Boolean> cir) {
+        if (PerfFlags.budget && (e instanceof ItemEntity || e instanceof AbstractDecorationEntity || e instanceof ArmorStandEntity || e instanceof ExperienceOrbEntity)) {
+            double bx = e.getX() - camX, by = e.getY() - camY, bz = e.getZ() - camZ;
+            if (bx * bx + by * by + bz * bz > PerfFlags.crowdRadiusSq) { cir.setReturnValue(false); return; }
+            PerfFlags.crowdSeen();
+        }
         BlueMod m = VisualMods.active("fps_boost");
         if (m == null || !m.setting("cull").b) return;
         double limit;
@@ -34,3 +40,4 @@ public class EntityCullMixin {
                 && com.blairdash.blueclient.mods.OcclusionCull.hidden(e, camX, camY, camZ, m.setting("occ_min").n)) cir.setReturnValue(false);
     }
 }
+

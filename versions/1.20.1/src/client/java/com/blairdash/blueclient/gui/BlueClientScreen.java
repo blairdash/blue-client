@@ -121,6 +121,7 @@ public class BlueClientScreen extends Screen {
     }
 
     private int[] saveProfileBounds() { return new int[] { sx() + 8, py() + ph() - 46, SIDEBAR_W - 16, 16 }; }
+    private int[] importBounds() { return new int[] { sx() + 8, py() + ph() - 66, SIDEBAR_W - 16, 16 }; }
     private int[] hudLayoutBounds() { return new int[] { sx() + 8, py() + ph() - 26, SIDEBAR_W - 16, 18 }; }
 
     /** Icon rail button i (0 = Mods, 1 = Settings), like the launcher's left rail. */
@@ -137,7 +138,7 @@ public class BlueClientScreen extends Screen {
     @Override
     public void render(DrawContext c, int rawMx, int rawMy, float delta) {
         super.render(c, rawMx, rawMy, delta);
-        c.fill(0, 0, width, height, Ui.DIM);
+        c.fill(0, 0, width + 4, height + 4, Ui.DIM);
 
         int uiS = uiScale();
         float k = uiS / (float) gs();
@@ -175,7 +176,7 @@ public class BlueClientScreen extends Screen {
         int[] cb = closeBounds();
         boolean hover = Ui.inside(mx, my, cb[0], cb[1], cb[2], cb[3]);
         Ui.rrect(c, cb[0], cb[1], cb[2], cb[3], 9, hover ? 0xFFD9435A : 0x00000000);
-        Ui.label(c, textRenderer, "X", cb[0], cb[1], cb[2], cb[3], hover ? 0xFFFFFFFF : Ui.MUTED);
+        Ui.icon(c, "x", cb[0] + (cb[2] - 12) / 2, cb[1] + (cb[3] - 12) / 2, 12);
     }
 
     private void renderRail(DrawContext c, int mx, int my) {
@@ -218,7 +219,7 @@ public class BlueClientScreen extends Screen {
         Ui.spaced(c, textRenderer, "PROFILES", px + 10, bt + 8, Ui.MUTED, 0);
 
         String active = CrosshairConfigStorage.getActiveProfile();
-        int maxRows = Math.max(1, (py() + ph() - 56 - (bt + 22)) / 19);
+        int maxRows = Math.max(1, (py() + ph() - 76 - (bt + 22)) / 19);
         for (int i = 0; i < profiles.size() && i < maxRows; i++) {
             String name = profiles.get(i);
             int y = profileRowY(i);
@@ -232,7 +233,7 @@ public class BlueClientScreen extends Screen {
             if (deletable) {
                 int dx = px + SIDEBAR_W - 6 - 14;
                 boolean dh = Ui.inside(mx, my, dx, y, 14, 17);
-                Ui.text(c, textRenderer, "x", dx + 4, y + 5, dh ? Ui.BAD_HOVER : Ui.MUTED);
+                Ui.icon(c, "x", dx + 2, y + 3, 10);
             }
         }
 
@@ -240,6 +241,10 @@ public class BlueClientScreen extends Screen {
         boolean h1 = Ui.inside(mx, my, sp[0], sp[1], sp[2], sp[3]);
         Ui.card(c, sp[0], sp[1], sp[2], sp[3], 8, h1 ? Ui.CARD_HOVER : Ui.CARD, Ui.PANEL_EDGE);
         Ui.label(c, textRenderer, "SAVE AS NEW PROFILE", sp[0], sp[1], sp[2], sp[3], Ui.MUTED);
+        int[] ib = importBounds();
+        boolean h0 = Ui.inside(mx, my, ib[0], ib[1], ib[2], ib[3]);
+        Ui.card(c, ib[0], ib[1], ib[2], ib[3], 8, h0 ? Ui.CARD_HOVER : Ui.CARD, Ui.PANEL_EDGE);
+        Ui.label(c, textRenderer, "IMPORT CLIENT", ib[0], ib[1], ib[2], ib[3], h0 ? Ui.ACCENT : Ui.MUTED);
 
         int[] hb = hudLayoutBounds();
         boolean h2 = Ui.inside(mx, my, hb[0], hb[1], hb[2], hb[3]);
@@ -337,7 +342,7 @@ public class BlueClientScreen extends Screen {
     }
 
     private void renderNamePrompt(DrawContext c, int mx, int my) {
-        c.fill(0, 0, uw(), uh(), 0x99000000);
+        c.fill(0, 0, uw() + 4, uh() + 4, 0x99000000);
         int w = 240, h = 74, x = (uw() - w) / 2, y = (uh() - h) / 2;
         Ui.card(c, x - 1, y - 1, w + 2, h + 2, 14, 0xFF111624, Ui.PANEL_EDGE);
         Ui.spaced(c, textRenderer, "NEW PROFILE NAME", x + 10, y + 9, Ui.MUTED, 0);
@@ -384,6 +389,8 @@ public class BlueClientScreen extends Screen {
         }
         int[] sp = saveProfileBounds();
         if (Ui.inside(mx, my, sp[0], sp[1], sp[2], sp[3])) { naming = true; nameBuffer = ""; return true; }
+        int[] ibc = importBounds();
+        if (Ui.inside(mx, my, ibc[0], ibc[1], ibc[2], ibc[3])) { MinecraftClient.getInstance().setScreen(new ImportClientsScreen(this)); return true; }
         int[] hb = hudLayoutBounds();
         if (Ui.inside(mx, my, hb[0], hb[1], hb[2], hb[3])) {
             MinecraftClient.getInstance().setScreen(new HudLayoutScreen(this));

@@ -107,7 +107,7 @@ public class BlueTitleScreen extends Screen {
         Ui.res = uiS; Ui.unitPx = uiS;
         c.getMatrices().push();
         c.getMatrices().scale(k, k, 1f);
-        if (BlueMenuConfig.theme() == 0) c.fill(0, 0, uw(), uh(), 0x55070A12);
+        if (BlueMenuConfig.theme() == 0) c.fill(0, 0, uw() + 4, uh() + 4, 0x55070A12);
         else paintTheme(c, BlueMenuConfig.theme(), 0, 0, uw(), uh());
         int cx = uw() / 2;
         int top = firstY();
@@ -180,7 +180,7 @@ public class BlueTitleScreen extends Screen {
                 boolean cur = a.username.equalsIgnoreCase(user);
                 Ui.rrect(c, 17, rowY + 4, 8, 8, 2, cur ? Ui.GOOD : Ui.TRACK_OFF);
                 Ui.text(c, textRenderer, a.username, 30, rowY + 5, cur ? Ui.TEXT : Ui.MUTED);
-                Ui.text(c, textRenderer, "x", 12 + rw - 8 - 12, rowY + 5, Ui.MUTED);
+                Ui.icon(c, "x", 12 + rw - 8 - 14, rowY + 3, 10);
             }
             if (!acctNote.isEmpty()) Ui.text(c, textRenderer, acctNote, 8, ry + rows * rh + 14, Ui.MUTED);
         } else if (acctLogin == null && !acctNote.isEmpty()) {
@@ -207,7 +207,7 @@ public class BlueTitleScreen extends Screen {
         // theme paintbrush, top-right
         boolean bh = Ui.inside(mx, my, uw() - 30, 8, 22, 22);
         Ui.card(c, uw() - 30, 8, 22, 22, 6, bh ? Ui.CARD_HOVER : Ui.CARD, bh ? Ui.ACCENT : Ui.PANEL_EDGE);
-        for (int i = 0; i < 9; i++) c.fill(uw() - 24 + i, 24 - i, uw() - 22 + i, 26 - i, i > 5 ? Ui.ACCENT : Ui.TEXT);
+        Ui.icon(c, "paintbrush", uw() - 27, 11, 16);
         c.getMatrices().pop();
         Ui.res = 1; Ui.unitPx = 0;
     }

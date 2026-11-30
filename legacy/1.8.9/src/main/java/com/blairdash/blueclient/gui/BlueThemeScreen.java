@@ -24,16 +24,16 @@ public class BlueThemeScreen extends GuiScreen {
     @Override
     public void drawScreen(int mx, int my, float pt) {
         if (parent != null) parent.drawScreen(-1, -1, pt);
-        Ui.fill(0, 0, width, height, 0xAA05070D);
+        Ui.fill(0, 0, width + 4, height + 4, 0xAA05070D);
         int x = px(), y = py();
         Ui.card(x, y, pw(), ph(), 8, Ui.PANEL, Ui.PANEL_EDGE);
         Ui.text(fontRendererObj, "Select Theme", x + 20, y + 18, Ui.TEXT);
 
         boolean gh = Ui.inside(mx, my, x + pw() - 56, y + 12, 18, 18), xh = Ui.inside(mx, my, x + pw() - 32, y + 12, 18, 18);
         Ui.rrect(x + pw() - 56, y + 12, 18, 18, 4, gh ? Ui.CARD_HOVER : Ui.CARD);
-        Ui.label(fontRendererObj, "*", x + pw() - 56, y + 12, 18, 18, Ui.TEXT);
+        Ui.icon("settings", x + pw() - 56 + 3, y + 12 + 3, 12);
         Ui.rrect(x + pw() - 32, y + 12, 18, 18, 4, xh ? Ui.BAD : Ui.CARD);
-        Ui.label(fontRendererObj, "x", x + pw() - 32, y + 12, 18, 18, Ui.TEXT);
+        Ui.icon("x", x + pw() - 32 + 3, y + 12 + 3, 12);
 
         Ui.text(fontRendererObj, "Themes (" + BlueMenuConfig.THEMES.length + ")", x + 20, y + 44, Ui.MUTED);
         int active = BlueMenuConfig.theme();
@@ -48,16 +48,22 @@ public class BlueThemeScreen extends GuiScreen {
         Ui.text(fontRendererObj, "Active: " + BlueMenuConfig.THEMES[active], x + 20, y + ph() - 22, Ui.TEXT);
 
         if (settings) {
-            Ui.fill(0, 0, width, height, 0x88000000);
-            int sw = 300, sh = 140, sx = (width - sw) / 2, sy = (height - sh) / 2;
+            Ui.fill(0, 0, width + 4, height + 4, 0x88000000);
+            int sw = 300, sh = 196, sx = (width - sw) / 2, sy = (height - sh) / 2;
             Ui.card(sx, sy, sw, sh, 8, Ui.PANEL, Ui.PANEL_EDGE);
             Ui.text(fontRendererObj, "Settings", sx + 16, sy + 14, Ui.TEXT);
             Ui.text(fontRendererObj, "Main Menu Style", sx + 16, sy + 36, Ui.TEXT);
             radio(mx, my, sx + 16, sy + 54, "Blue Client", "The Blue Client main menu", BlueMenuConfig.blueMenu());
             radio(mx, my, sx + 16, sy + 86, "Vanilla", "The normal Minecraft title screen", !BlueMenuConfig.blueMenu());
+            Ui.text(fontRendererObj, "Accent Color", sx + 16, sy + 124, Ui.TEXT);
+            for (int ai = 0; ai < BlueMenuConfig.ACCENTS.length; ai++) {
+                int ax = sx + 16 + ai * 34, ay = sy + 142; boolean sel = BlueMenuConfig.accent() == BlueMenuConfig.ACCENTS[ai];
+                if (sel) Ui.rrect(ax - 3, ay - 3, 30, 30, 8, 0xFFFFFFFF);
+                Ui.rrect(ax, ay, 24, 24, 6, 0xFF000000 | BlueMenuConfig.ACCENTS[ai]);
+            }
             boolean ch = Ui.inside(mx, my, sx + sw - 30, sy + 10, 18, 18);
             Ui.rrect(sx + sw - 30, sy + 10, 18, 18, 4, ch ? Ui.BAD : Ui.CARD);
-            Ui.label(fontRendererObj, "x", sx + sw - 30, sy + 10, 18, 18, Ui.TEXT);
+            Ui.icon("x", sx + sw - 30 + 3, sy + 10 + 3, 12);
         }
         GlStateManager.color(1f, 1f, 1f, 1f);
     }
@@ -75,13 +81,14 @@ public class BlueThemeScreen extends GuiScreen {
         if (button != 0) { super.mouseClicked(mx, my, button); return; }
         int x = px(), y = py();
         if (settings) {
-            int sw = 300, sh = 140, sx = (width - sw) / 2, sy = (height - sh) / 2;
+            int sw = 300, sh = 196, sx = (width - sw) / 2, sy = (height - sh) / 2;
             if (Ui.inside(mx, my, sx + sw - 30, sy + 10, 18, 18) || !Ui.inside(mx, my, sx, sy, sw, sh)) { settings = false; return; }
             if (Ui.inside(mx, my, sx + 16, sy + 54, 268, 28)) {
                 boolean wasVanilla = !BlueMenuConfig.blueMenu();
                 BlueMenuConfig.setBlueMenu(true);
                 if (wasVanilla) { mc.displayGuiScreen(new BlueTitleScreen()); return; }
             }
+            for (int ai = 0; ai < BlueMenuConfig.ACCENTS.length; ai++) if (Ui.inside(mx, my, sx + 16 + ai * 34, sy + 142, 24, 24)) { BlueMenuConfig.setAccent(BlueMenuConfig.ACCENTS[ai]); return; }
             if (Ui.inside(mx, my, sx + 16, sy + 86, 268, 28)) {
                 BlueMenuConfig.setBlueMenu(false);
                 mc.displayGuiScreen(new GuiMainMenu());

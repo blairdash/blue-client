@@ -15,4 +15,17 @@ public final class Draw {
     public static int guiH(DrawContext ctx) { return ctx.getScaledWindowHeight(); }
     public static void push(DrawContext ctx, float s) { ctx.getMatrices().pushMatrix(); ctx.getMatrices().scale(s, s); }
     public static void pop(DrawContext ctx) { ctx.getMatrices().popMatrix(); }
+
+    /** Draws crosshair rectangles; shape rectangles flagged 1 use vanilla's inverting blend when {@code blend} is set. */
+    public static void crosshair(DrawContext ctx, java.util.List<int[]> rects, boolean blend) {
+        java.util.List<int[]> inv = new java.util.ArrayList<>();
+        for (int[] r : rects) {
+            if (blend && r.length > 5 && r[5] == 1) inv.add(r); else ctx.fill(r[0], r[1], r[2], r[3], r[4]);
+        }
+        if (!inv.isEmpty()) fillInvert(ctx, inv);
+    }
+
+    public static void fillInvert(DrawContext ctx, java.util.List<int[]> rs) {
+        for (int[] r : rs) ctx.fill(net.minecraft.client.gl.RenderPipelines.GUI_INVERT, r[0], r[1], r[2], r[3], r[4]);
+    }
 }

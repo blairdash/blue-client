@@ -33,6 +33,9 @@ public abstract class BlueMod {
 
     // --- behaviour -------------------------------------------------------
     /** Called every client tick while in a world, whether or not the mod is enabled. */
+    protected Setting text(String id, String label, String def) { Setting s = Setting.text(id, label, def); settings.add(s); return s; }
+    /** Settings tagged with a group are only shown while it equals this (e.g. a mode switch). */
+    public String activeGroup() { return null; }
     public void tick(Minecraft c) { }
 
     /** Called every client tick while NOT in a world (title screen, menus). */
@@ -69,3 +72,4 @@ public abstract class BlueMod {
         return s;
     }
 }
+

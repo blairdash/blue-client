@@ -1,2 +1,4 @@
 # 1.21.4
 client/java/com/blairdash/blueclient/gui/SessionSwap.java	Optional.empty(), Optional.empty());	Optional.empty(), Optional.empty(), Session.AccountType.MSA);
+client/java/com/blairdash/blueclient/gui/BluePause.java	c.getMatrices().pushMatrix(); c.getMatrices().scale(k, k);	c.getMatrices().push(); c.getMatrices().scale(k, k, 1f);
+client/java/com/blairdash/blueclient/gui/BluePause.java	c.getMatrices().popMatrix();	c.getMatrices().pop();

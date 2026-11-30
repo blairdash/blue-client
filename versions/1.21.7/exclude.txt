@@ -1,2 +1,5 @@
 client/java/com/blairdash/blueclient/features/HitboxLines.java
 main/resources/assets/clientmod/post_effect/motion_blur.json
+client/java/com/blairdash/blueclient/mixin/mods/PerfLabelMixin.java
+client/java/com/blairdash/blueclient/mixin/mods/PerfFeaturesMixin.java
+client/java/com/blairdash/blueclient/mixin/mods/PerfPortalMixin.java

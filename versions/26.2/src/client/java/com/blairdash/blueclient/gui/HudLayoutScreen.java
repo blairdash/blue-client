@@ -87,10 +87,9 @@ final class HudLayoutScreen extends Screen {
                 (x, y) -> { ModConfig.potionHudX = x; ModConfig.potionHudY = y; }));
 
         // Armor HUD: the stored position is the icon column; durability numbers sit to its left.
-        final int armorLeft = 36;
-        boxes.add(new SimpleBox("Armor HUD", () -> ModConfig.armorHudEnabled,
-                () -> new int[] { ArmorHud.effectiveX(width) - armorLeft, ArmorHud.effectiveY(height), armorLeft + 16, ArmorHud.contentHeight() },
-                (x, y) -> { ModConfig.armorHudX = x + armorLeft; ModConfig.armorHudY = y; }));
+                boxes.add(new SimpleBox("Armor HUD", () -> ModConfig.armorHudEnabled,
+                () -> new int[] { ArmorHud.effectiveX(width) - ArmorHud.layoutLeft(), ArmorHud.effectiveY(height), ArmorHud.layoutWidth(), ArmorHud.contentHeight() },
+                (x, y) -> { if (!ArmorHud.armorHudMode()) { ModConfig.armorHudX = x + ArmorHud.layoutLeft(); ModConfig.armorHudY = y; } }));
 
         boxes.add(new SimpleBox("Keystrokes", () -> ModConfig.keystrokesEnabled,
                 () -> new int[] { Keystrokes.effectiveX(), Keystrokes.effectiveY(height), Keystrokes.width(), Keystrokes.height() },
@@ -118,7 +117,7 @@ final class HudLayoutScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor c, int mx, int my, float delta) {
         super.extractRenderState(c, mx, my, delta);
-        c.fill(0, 0, width, height, 0x55050810);
+        c.fill(0, 0, width + 4, height + 4, 0x55050810);
 
         // center guides while dragging
         if (dragging >= 0) {

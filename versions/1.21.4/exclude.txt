@@ -1,1 +1,4 @@
 client/java/com/blairdash/blueclient/api/BlueClientApi.java
+client/java/com/blairdash/blueclient/mixin/mods/PerfLabelMixin.java
+client/java/com/blairdash/blueclient/mixin/mods/PerfFeaturesMixin.java
+client/java/com/blairdash/blueclient/mixin/mods/PerfPortalMixin.java

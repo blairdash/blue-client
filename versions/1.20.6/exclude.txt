@@ -3,3 +3,6 @@ client/java/com/blairdash/blueclient/mixin/ClientTickEndMixin.java
 client/java/com/blairdash/blueclient/mixin/HitboxOptionsMixin.java
 client/java/com/blairdash/blueclient/features/HitboxLines.java
 client/java/com/blairdash/blueclient/mixin/mods/MobSizeMixin.java
+client/java/com/blairdash/blueclient/mixin/mods/PerfLabelMixin.java
+client/java/com/blairdash/blueclient/mixin/mods/PerfFeaturesMixin.java
+client/java/com/blairdash/blueclient/mixin/mods/PerfPortalMixin.java

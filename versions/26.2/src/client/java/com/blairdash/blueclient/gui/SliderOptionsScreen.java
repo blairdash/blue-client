@@ -31,7 +31,7 @@ final class SliderOptionsScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor c, int mx, int my, float delta) {
         super.extractRenderState(c, mx, my, delta);
-        c.fill(0, 0, width, height, Ui.DIM);
+        c.fill(0, 0, width + 4, height + 4, Ui.DIM);
         int px = px(), py = py(), pw = pw(), ph = ph();
         Ui.rrect(c, px - 1, py - 1, pw + 2, ph + 2, Ui.PANEL_EDGE);
         Ui.rrect(c, px, py, pw, ph, Ui.PANEL);

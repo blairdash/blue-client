@@ -26,7 +26,7 @@ final class SliderOptionsScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mx, int my, float partialTicks) {
-        Ui.fill(0, 0, width, height, Ui.DIM);
+        Ui.fill(0, 0, width + 4, height + 4, Ui.DIM);
         int px = px(), py = py(), pw = pw(), ph = ph();
         Ui.rrect(px - 1, py - 1, pw + 2, ph + 2, Ui.PANEL_EDGE);
         Ui.rrect(px, py, pw, ph, Ui.PANEL);

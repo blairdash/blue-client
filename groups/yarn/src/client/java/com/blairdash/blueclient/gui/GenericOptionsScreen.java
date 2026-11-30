@@ -7,6 +7,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
@@ -20,6 +23,7 @@ final class GenericOptionsScreen extends Screen {
     private final List<SliderControl> sliders = new ArrayList<>();
     private int scroll;
     private boolean editing;
+    private Setting typing; // TEXT setting being edited
 
     private static final int ROW = 22;
     private static final int SLIDER_ROW = SliderControl.HEIGHT + 6;
@@ -28,13 +32,22 @@ final class GenericOptionsScreen extends Screen {
         super(Text.literal(mod.name + " options"));
         this.parent = parent;
         this.mod = mod;
+        rebuild();
+    }
+
+    private void rebuild() {
+        shown.clear();
+        sliders.clear();
+        String grp = mod.activeGroup();
         for (Setting s : mod.settings) {
             if (s.hidden) continue;
+            if (s.group != null && !s.group.equals(grp)) continue;
             shown.add(s);
             if (s.kind == Setting.Kind.NUM) {
                 sliders.add(new SliderControl(s.label, s.min, s.max, s.decimals, () -> s.n, v -> s.n = v));
             } else sliders.add(null);
         }
+        scroll = Math.max(0, Math.min(scroll, maxScroll()));
     }
 
     private int rowHeight(int i) { return shown.get(i).kind == Setting.Kind.NUM ? SLIDER_ROW : ROW; }
@@ -59,7 +72,7 @@ final class GenericOptionsScreen extends Screen {
     @Override
     public void render(DrawContext c, int mx, int my, float delta) {
         super.render(c, mx, my, delta);
-        c.fill(0, 0, width, height, Ui.DIM);
+        c.fill(0, 0, width + 4, height + 4, Ui.DIM);
         int px = px(), py = py(), pw = pw(), ph = ph();
         Ui.rrect(c, px - 1, py - 1, pw + 2, ph + 2, Ui.PANEL_EDGE);
         Ui.rrect(c, px, py, pw, ph, Ui.PANEL);
@@ -134,6 +147,16 @@ final class GenericOptionsScreen extends Screen {
                 Ui.label(c, textRenderer, t, x + w - bw, y, bw, 17, Ui.TEXT);
                 break;
             }
+            case TEXT: {
+                Ui.text(c, textRenderer, s.label, x, y + 5, Ui.TEXT);
+                int bw = 140;
+                boolean on = typing == s;
+                boolean hv = Ui.inside(mx, my, x + w - bw, y, bw, 17);
+                Ui.card(c, x + w - bw, y, bw, 17, 8, on || hv ? Ui.SELECTED : Ui.FIELD, on ? Ui.ACCENT : Ui.PANEL_EDGE);
+                String shown = s.text.isEmpty() && !on ? "(type a name)" : s.text + (on && (System.currentTimeMillis() / 500) % 2 == 0 ? "_" : "");
+                Ui.label(c, textRenderer, shown, x + w - bw, y, bw, 17, s.text.isEmpty() && !on ? Ui.MUTED : Ui.TEXT);
+                break;
+            }
             default: {
                 Ui.text(c, textRenderer, s.label, x, y + 5, Ui.TEXT);
                 int n = Setting.PALETTE.length;
@@ -152,6 +175,7 @@ final class GenericOptionsScreen extends Screen {
     public boolean mouseClicked(Click click, boolean doubled) {
         if (pixelClick(click.x(), click.y(), click.button())) return true;
         double mx = click.x(), my = click.y();
+        if (typing != null) { typing = null; CrosshairConfigStorage.save(); }
         if (click.button() == 0) {
             if (Ui.inside(mx, my, doneX(), doneY(), 66, 18)) { close(); return true; }
             if (Ui.inside(mx, my, resetX(), doneY(), 70, 18)) {
@@ -172,12 +196,17 @@ final class GenericOptionsScreen extends Screen {
                         case NUM:
                             if (sliders.get(i).mouseClicked(mx, my)) return true;
                             break;
+                        case TEXT: {
+                            if (Ui.inside(mx, my, x + w - 140, y, 140, 17)) { typing = s; return true; }
+                            break;
+                        }
                         case CHOICE: {
                             String t = s.choiceText();
                             int bw = Math.max(70, Ui.width(textRenderer, t) + 14);
                             if (Ui.inside(mx, my, x + w - bw, y, bw, 17)) {
                                 s.idx = (s.idx + 1) % s.options.length;
                                 CrosshairConfigStorage.save();
+                                rebuild();
                                 return true;
                             }
                             break;
@@ -234,6 +263,28 @@ final class GenericOptionsScreen extends Screen {
         return true;
     }
     @Override
+    public boolean keyPressed(KeyInput input) {
+        if (typing != null) {
+            int key = input.key();
+            if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
+                typing = null; CrosshairConfigStorage.save(); return true;
+            }
+            if (key == GLFW.GLFW_KEY_BACKSPACE && !typing.text.isEmpty()) typing.text = typing.text.substring(0, typing.text.length() - 1);
+            return true;
+        }
+        return super.keyPressed(input);
+    }
+
+    @Override
+    public boolean charTyped(CharInput input) {
+        if (typing != null) {
+            if (typing.text.length() < 32 && !Character.isISOControl(input.codepoint())) typing.text += new String(Character.toChars(input.codepoint()));
+            return true;
+        }
+        return super.charTyped(input);
+    }
+
+    @Override
     public boolean mouseScrolled(double mx, double my, double h, double v) {
         scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) (v * 14)));
         return true;
@@ -241,6 +292,7 @@ final class GenericOptionsScreen extends Screen {
 
     @Override
     public void close() {
+        if (typing != null) { typing = null; CrosshairConfigStorage.save(); return; }
         if (editing) { editing = false; CrosshairConfigStorage.save(); return; }
         CrosshairConfigStorage.save();
         MinecraftClient.getInstance().setScreen(parent);

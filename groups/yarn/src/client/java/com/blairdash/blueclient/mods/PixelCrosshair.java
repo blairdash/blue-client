@@ -23,6 +23,8 @@ public final class PixelCrosshair {
 
     public static boolean editingEnemy() { return edit == 2; }
     public static void open() { edit = 0; }
+    /** Chooses which grid {@link #set} and {@link #clear} write to: 0 Normal, 1 Friendly, 2 Enemy, 3 Elytra. */
+    public static void select(int profile) { edit = Math.max(0, Math.min(3, profile)); }
 
     private static BlueMod holder() { return ModManager.get("crosshair_opts"); }
     private static final Setting[][][] ROWS = new Setting[4][MAX][(MAX + 7) / 8];

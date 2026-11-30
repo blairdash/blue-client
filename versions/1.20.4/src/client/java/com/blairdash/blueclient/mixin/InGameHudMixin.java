@@ -26,4 +26,11 @@ public class InGameHudMixin {
             ci.cancel();
         }
     }
+
+    // Armor HUD mode: push vanilla's effect icons below the armor widget (only while vanilla draws them).
+    @Inject(method = "renderStatusEffectOverlay", at = @At("HEAD"))
+    private void blue$effIn(DrawContext drawContext, CallbackInfo ci) { if (!ModConfig.potionHudEnabled) com.blairdash.blueclient.features.ArmorPush.begin(com.blairdash.blueclient.features.ArmorPush.EFFECTS, drawContext, com.blairdash.blueclient.features.ArmorHudMode.pushEffects()); }
+
+    @Inject(method = "renderStatusEffectOverlay", at = @At("RETURN"))
+    private void blue$effOut(DrawContext drawContext, CallbackInfo ci) { com.blairdash.blueclient.features.ArmorPush.end(com.blairdash.blueclient.features.ArmorPush.EFFECTS, drawContext); }
 }

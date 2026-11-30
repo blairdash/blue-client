@@ -45,6 +45,7 @@ public final class CrosshairShare {
     public static boolean importCode(String code) {
         if (code == null) return false;
         code = code.trim();
+        if (code.startsWith("LCCH-")) return importLunar(code, 0, CrosshairData.col("color"));
         if (!code.startsWith(PREFIX)) return false;
         String text;
         try {
@@ -79,4 +80,55 @@ public final class CrosshairShare {
         }
         return true;
     }
-}
+
+    /** Nearest palette entry (1-based) for an ARGB color. */
+    static int paletteIndex(int argb) {
+        int best = 1, bd = Integer.MAX_VALUE;
+        for (int i = 0; i < CrosshairData.PALETTE.length; i++) {
+            int c = CrosshairData.PALETTE[i];
+            int dr = ((c >> 16) & 255) - ((argb >> 16) & 255), dg = ((c >> 8) & 255) - ((argb >> 8) & 255), db = (c & 255) - (argb & 255);
+            int d = dr * dr + dg * dg + db * db;
+            if (d < bd) { bd = d; best = i + 1; }
+        }
+        return best;
+    }
+
+    /** Imports a Lunar crosshair ("LCCH-size-payload": 1-bit bitmap, row-major, LSB first, '#' = zlib) into one profile's pixel grid. */
+    public static boolean importLunar(String code, int profile, int argb) {
+        if (code == null) return false;
+        code = code.trim();
+        if (!code.startsWith("LCCH-")) return false;
+        try {
+            int dash = code.indexOf('-', 5);
+            int size = Integer.parseInt(code.substring(5, dash));
+            String payload = code.substring(dash + 1);
+            boolean packed = payload.endsWith("#");
+            if (packed) payload = payload.substring(0, payload.length() - 1);
+            byte[] data = Base64.getDecoder().decode(payload);
+            if (packed) {
+                Inflater inf = new Inflater();
+                inf.setInput(data);
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[4096];
+                while (!inf.finished()) {
+                    int n = inf.inflate(buf);
+                    if (n == 0 && (inf.needsInput() || inf.needsDictionary())) break;
+                    out.write(buf, 0, n);
+                    if (out.size() > MAX_DECODED) return false;
+                }
+                inf.end();
+                data = out.toByteArray();
+            }
+            if (size < 1 || size > PixelCrosshair.MAX || data.length < (size * size + 7) / 8) return false;
+            int grid = Math.min(PixelCrosshair.MAX, Math.max(PixelCrosshair.MIN, size % 2 == 0 ? size + 1 : size));
+            CrosshairData.set("grid_size", grid);
+            PixelCrosshair.clear(profile);
+            int off = (grid - size) / 2, idx = paletteIndex(argb);
+            for (int y = 0; y < size; y++) for (int x = 0; x < size; x++) {
+                int i = x + y * size;
+                if (((data[i / 8] >> (i % 8)) & 1) != 0) PixelCrosshair.set(profile, x + off, y + off, idx);
+            }
+            CrosshairData.setBool(CrosshairData.PREFIX[profile] + "custom", true);
+            return true;
+        } catch (Exception e) { return false; }
+    }}

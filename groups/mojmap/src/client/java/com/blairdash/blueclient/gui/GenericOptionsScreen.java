@@ -20,6 +20,7 @@ final class GenericOptionsScreen extends Screen {
     private final List<SliderControl> sliders = new ArrayList<>();
     private int scroll;
     private boolean editing;
+    private Setting typing; // TEXT setting being edited
 
     private static final int ROW = 22;
     private static final int SLIDER_ROW = SliderControl.HEIGHT + 6;
@@ -28,12 +29,18 @@ final class GenericOptionsScreen extends Screen {
         super(Component.literal(mod.name + " options"));
         this.parent = parent;
         this.mod = mod;
+        rebuild();
+    }
+
+    private void rebuild() {
+        shown.clear(); sliders.clear();
+        String grp = mod.activeGroup();
         for (Setting s : mod.settings) {
             if (s.hidden) continue;
+            if (s.group != null && grp != null && !s.group.equals(grp)) continue;
             shown.add(s);
-            if (s.kind == Setting.Kind.NUM) {
-                sliders.add(new SliderControl(s.label, s.min, s.max, s.decimals, () -> s.n, v -> s.n = v));
-            } else sliders.add(null);
+            if (s.kind == Setting.Kind.NUM) sliders.add(new SliderControl(s.label, s.min, s.max, s.decimals, () -> s.n, v -> s.n = v));
+            else sliders.add(null);
         }
     }
 
@@ -60,7 +67,7 @@ final class GenericOptionsScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor c) {
         int mx = c.mouseX(), my = c.mouseY(); float delta = c.partialTicks();
         super.extractRenderState(c);
-        c.fill(0, 0, width, height, Ui.DIM);
+        c.fill(0, 0, width + 4, height + 4, Ui.DIM);
         int px = px(), py = py(), pw = pw(), ph = ph();
         Ui.rrect(c, px - 1, py - 1, pw + 2, ph + 2, Ui.PANEL_EDGE);
         Ui.rrect(c, px, py, pw, ph, Ui.PANEL);
@@ -135,6 +142,14 @@ final class GenericOptionsScreen extends Screen {
                 Ui.label(c, font, t, x + w - bw, y, bw, 17, Ui.TEXT);
                 break;
             }
+            case TEXT: {
+                Ui.text(c, font, s.label, x, y + 5, Ui.TEXT);
+                boolean on = typing == s;
+                Ui.card(c, x + w - 140, y, 140, 17, 8, Ui.FIELD, on ? Ui.ACCENT : Ui.PANEL_EDGE);
+                Ui.label(c, font, s.text + (on && (System.currentTimeMillis() / 500 % 2 == 0) ? "_" : ""), x + w - 140, y, 140, 17, Ui.TEXT);
+                break;
+            }
+
             default: {
                 Ui.text(c, font, s.label, x, y + 5, Ui.TEXT);
                 int n = Setting.PALETTE.length;
@@ -151,6 +166,7 @@ final class GenericOptionsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+        if (typing != null) { typing = null; CrosshairConfigStorage.save(); }
         if (pixelClick(click.x(), click.y(), click.button())) return true;
         double mx = click.x(), my = click.y();
         if (click.isLeftMouse()) {
@@ -178,11 +194,15 @@ final class GenericOptionsScreen extends Screen {
                             int bw = Math.max(70, Ui.width(font, t) + 14);
                             if (Ui.inside(mx, my, x + w - bw, y, bw, 17)) {
                                 s.idx = (s.idx + 1) % s.options.length;
+                                rebuild();
                                 CrosshairConfigStorage.save();
                                 return true;
                             }
                             break;
                         }
+                        case TEXT:
+                            if (Ui.inside(mx, my, x + w - 140, y, 140, 17)) { typing = s; return true; }
+                            break;
                         default: {
                             int n = Setting.PALETTE.length, sx = x + w - n * 14;
                             for (int k = 0; k < n; k++) {
@@ -235,6 +255,23 @@ final class GenericOptionsScreen extends Screen {
         return true;
     }
     @Override
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        if (typing != null) {
+            int keyCode = event.key();
+            if (keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_RETURN || keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_NUMPADENTER || keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE) { typing = null; CrosshairConfigStorage.save(); return true; }
+            if (keyCode == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE && !typing.text.isEmpty()) typing.text = typing.text.substring(0, typing.text.length() - 1);
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+        if (typing != null) { int cp = event.codepoint(); if (typing.text.length() < 32 && !Character.isISOControl(cp)) typing.text += new String(Character.toChars(cp)); return true; }
+        return super.charTyped(event);
+    }
+
+    @Override
     public boolean mouseScrolled(double mx, double my, double h, double v) {
         scroll = Math.max(0, Math.min(maxScroll(), scroll - (int) (v * 14)));
         return true;
@@ -242,6 +279,7 @@ final class GenericOptionsScreen extends Screen {
 
     @Override
     public void onClose() {
+        if (typing != null) { typing = null; CrosshairConfigStorage.save(); return; }
         if (editing) { editing = false; CrosshairConfigStorage.save(); return; }
         CrosshairConfigStorage.save();
         Minecraft.getInstance().gui.setScreen(parent);
@@ -250,3 +288,4 @@ final class GenericOptionsScreen extends Screen {
     @Override
     public boolean isPauseScreen() { return false; }
 }
+

@@ -15,6 +15,7 @@
     "NickHiderMixin",
     "NickHiderTabMixin",
     "NickHiderNameMixin",
+    "NickHiderDisconnectMixin",
     "EntityCullMixin",
     "HudCooldownAccessor",
     "HudCooldownEntryAccessor",
@@ -22,3 +23,4 @@
     "TooltipMarkerMixin"
   ]
 }
+

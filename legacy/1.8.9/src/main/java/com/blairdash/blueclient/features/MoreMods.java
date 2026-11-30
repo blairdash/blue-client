@@ -320,7 +320,7 @@ public class MoreMods {
         Minecraft c = Minecraft.getMinecraft();
         if (m == null || !m.enabled() || c.thePlayer == null || e.type == 2) return;
         String name = c.thePlayer.getName(), text = e.message.getFormattedText();
-        if (text.contains(name)) e.message = new ChatComponentText(text.replace(name, "You"));
+        if (text.contains(name)) e.message = new ChatComponentText(text.replace(name, ModConfig.nickHiderName == null ? "You" : ModConfig.nickHiderName));
     }
 
     private boolean scaled;
@@ -342,3 +342,4 @@ public class MoreMods {
         if (scaled) { GlStateManager.popMatrix(); scaled = false; }
     }
 }
+

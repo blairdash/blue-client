@@ -152,6 +152,19 @@ public final class LegacyOptions {
             num("dyn_bow", "Spread while drawing a bow (px)", 0, 12, 0, 0);
             num("dyn_attack", "Spread while swinging (px)", 0, 12, 0, 0);
             bool("show_spectator", "Show in spectator mode", false);
+            for (String ap : new String[] { "", "friendly_", "enemy_", "elytra_" }) {
+                String al = ap.isEmpty() ? "" : ap.equals("friendly_") ? "Friendly: " : ap.equals("enemy_") ? "Enemy: " : "Elytra: ";
+                num(ap + "height", al + "height (0 = same as size)", 0, 40, 0, 0);
+                bool(ap + "dot_circle", al + "round dot", false);
+                bool(ap + "vanilla_blending", al + "vanilla blending (invert against the background)", true);
+                bool(ap + "dot_outline", al + "dot outline", false);
+                bool(ap + "dot_dynamic", al + "dot grows with spread", false);
+                bool(ap + "dot_custom_color", al + "custom dot color", false);
+                color(ap + "dot_color", al + "dot color", 0xFFFFFFFF);
+                choice(ap + "scale_mode", al + "scale preset", 0, CrosshairRenderer.SCALE_MODES);
+            }
+            bool("health_shift", "Shift color to red at low health", false);
+            num("health_threshold", "Low health threshold (hearts)", 1, 20, 0, 5);
             choice("share_copy", "Share: copy my crosshair code", 0, "Click to copy", "Copied to clipboard!");
             choice("share_paste", "Share: paste a code from clipboard", 0, "Click to paste", "Imported!", "Invalid code");
             bool("grid_v2", "", false).hidden();            bool("custom", "Custom pixel crosshair (EDIT PIXELS)", false);
@@ -198,15 +211,44 @@ public final class LegacyOptions {
     static final class ArmorOpts extends Holder {
         ArmorOpts() {
             super("armor_opts", "Armor HUD");
-            num("scale", "Scale", 0.5, 2.0, 2, 1.0);
-            bool("hands", "Show main hand and offhand", true);
-            bool("durability", "Show durability number", true);
-            bool("percent", "Durability as percent", false);
-            bool("dynamic_color", "Color by durability", true);
-            color("text_color", "Text color (if not by durability)", 0xFFFFFFFF);
-            num("low_threshold", "Low durability below (%)", 5, 50, 0, 25);
-            bool("shadow", "Text shadow", true);
-            bool("overlay", "Vanilla durability bar and count", true);
+            Setting m = choice("mode", "Mode", 0, "Blue Client", "Armor HUD");
+            if (!com.blairdash.blueclient.features.ArmorHudMode.supported()) m.hidden();
+            // ---- Blue Client mode
+            num("scale", "Scale", 0.5, 2.0, 2, 1.0).grp("blue");
+            bool("horizontal", "Horizontal layout", false).grp("blue");
+            bool("hands", "Show main hand and offhand", true).grp("blue");
+            bool("durability", "Show durability number", true).grp("blue");
+            bool("percent", "Durability as percent", false).grp("blue");
+            bool("dynamic_color", "Color by durability", true).grp("blue");
+            color("text_color", "Text color (if not by durability)", 0xFFFFFFFF).grp("blue");
+            num("low_threshold", "Low durability below (%)", 5, 50, 0, 25).grp("blue");
+            bool("shadow", "Text shadow", true).grp("blue");
+            bool("overlay", "Vanilla durability bar and count", true).grp("blue");
+            // ---- Armor HUD mode: every option of the standalone armor-hud mod
+            choice("a_anchor", "Anchor", 4, "Top center", "Top", "Vertical center", "Bottom", "Hotbar").grp("ahud");
+            choice("a_side", "Side", 0, "Left", "Right").grp("ahud");
+            num("a_offx", "Offset X", -300, 300, 0, 0).grp("ahud");
+            num("a_offy", "Offset Y", -300, 300, 0, 0).grp("ahud");
+            choice("a_style", "Style", 0, "Hotbar", "Rounded corners", "Rounded", "None").grp("ahud");
+            choice("a_orient", "Orientation", 0, "Horizontal", "Vertical").grp("ahud");
+            choice("a_shown", "Show widget", 2, "Always", "If any present", "Not empty", "Damaged pieces").grp("ahud");
+            choice("a_offhand", "Offhand slot", 1, "Always ignore", "Adhere", "Always leave space").grp("ahud");
+            choice("a_dura", "Durability display", 0, "Bar", "Numeric", "Percentage").grp("ahud");
+            bool("a_offdura", "Offhand durability", true).grp("ahud");
+            bool("a_maindura", "Main hand durability", false).grp("ahud");
+            bool("a_pushboss", "Push boss bars", true).grp("ahud");
+            bool("a_pushfx", "Push status effect icons", true).grp("ahud");
+            bool("a_pushsub", "Push subtitles", true).grp("ahud");
+            bool("a_reversed", "Reverse order", false).grp("ahud");
+            bool("a_icons", "Empty slot icons", true).grp("ahud");
+            bool("a_warn", "Low durability warning", true).grp("ahud");
+            bool("a_sound", "Armor breaking sound", true).grp("ahud");
+            num("a_minval", "Warn below (durability)", 0, 250, 0, 20).grp("ahud");
+            num("a_minpct", "Warn below (%)", 0, 100, 0, 10).grp("ahud");
+            num("a_bob", "Warning bob intensity", 0, 10, 0, 3).grp("ahud");
+        }
+        @Override public String activeGroup() {
+            return com.blairdash.blueclient.features.ArmorHudMode.supported() && setting("mode").idx == 1 ? "ahud" : "blue";
         }
     }
 
@@ -311,6 +353,8 @@ public final class LegacyOptions {
             color("projectiles_color", "Projectile color", 0xFFFFFFFF);
             bool("eye_line", "Show eye line", true);
             bool("look_vector", "Show look vector", true);
+            bool("hit_tint", "Enemy hitbox tint (when you can hit it)", true);
+            color("hit_color", "Tint color", 0xFFFF5555);
         }
     }
 

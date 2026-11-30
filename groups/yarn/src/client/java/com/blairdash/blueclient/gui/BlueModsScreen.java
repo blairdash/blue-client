@@ -82,7 +82,7 @@ public class BlueModsScreen extends Screen {
     @Override
     public void render(DrawContext c, int mx, int my, float delta) {
         super.render(c, mx, my, delta);
-        c.fill(0, 0, width, height, 0xCC070A12);
+        c.fill(0, 0, width + 4, height + 4, 0xCC070A12);
         Ui.text(c, textRenderer, "Mods", left(), 20, Ui.TEXT);
         Ui.text(c, textRenderer, "Showing " + mods.size() + " mods", left(), 36, Ui.MUTED);
 

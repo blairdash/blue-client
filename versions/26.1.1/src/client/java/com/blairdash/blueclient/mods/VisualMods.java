@@ -136,17 +136,18 @@ public final class VisualMods {
 
     // ---- Nick hider --------------------------------------------------------
     static final class NickHider extends BlueMod implements NickHiderAccess {
-        private final Setting name = choice("name", "Replacement name", 0, "You", "Player", "Steve", "Alex", "Anonymous", "???");
+        private final Setting name = text("nick", "Replacement name", "You");
         private final Setting chat = bool("chat", "Hide in chat", true);
         private final Setting tab = bool("tab", "Hide in tab list", true);
         private final Setting world = bool("world", "Hide in scoreboard & name tags", true);
+        private final Setting disconnect = bool("disconnect", "Hide in disconnect / kick messages", true);
         NickHider() { super("nick_hider", "Nick Hider", "VISUAL", Items.NAME_TAG); }
         @Override public Component apply(Component in) { return apply(in, 0); }
         @Override public Component apply(Component in, int where) {
-            if (where == 0 ? !chat.b : where == 1 ? !tab.b : !world.b) return in;
+            if (where == 0 ? !chat.b : where == 1 ? !tab.b : where == 3 ? !disconnect.b : !world.b) return in;
             Minecraft c = Minecraft.getInstance();
             String me = c.getUser().getName();
-            String fake = name.options[Math.max(0, Math.min(name.idx, name.options.length - 1))];
+            String fake = name.text == null || name.text.isBlank() ? "You" : name.text.trim();
             if (me == null || me.isEmpty() || !in.getString().contains(me)) return in;
             net.minecraft.network.chat.MutableComponent res = Component.empty();
             in.visit((style, str) -> {
@@ -167,7 +168,7 @@ public final class VisualMods {
             if (c.player == null || c.player.hurtTime <= 0) return;
             float f = c.player.hurtTime / (float) Math.max(1, c.player.hurtDuration);
             int a = (int) (f * strength.n * 255) & 0xFF;
-            ctx.fill(0, 0, ctx.guiWidth(), ctx.guiHeight(), (a << 24) | (col.color & 0xFFFFFF));
+            ctx.fill(0, 0, ctx.guiWidth() + 4, ctx.guiHeight() + 4, (a << 24) | (col.color & 0xFFFFFF));
         }
         @Override public void render(GuiGraphicsExtractor ctx, Minecraft c) { drawOverlay(ctx, c); }
     }
@@ -197,16 +198,44 @@ public final class VisualMods {
 
     // ---- Attack indicator --------------------------------------------------
     static final class AttackIndicator extends BlueMod {
+        private final Setting mode = choice("mode", "Display mode", 0, IndicatorRenderer.MODES);
+        private final Setting horizontal = bool("horizontal", "Horizontal (Progress / Indicator modes)", true);
+        private final Setting always = bool("always_show", "Always show", true);
+        private final Setting showItem = bool("show_item", "Show held item icon", false);
+        private final Setting vanillaBlend = bool("vanilla_blending", "Vanilla blending (keep vanilla bar colors)", true);
+        private final Setting color = color("color", "Color", 0xFFFFFFFF);
+        private final Setting dynColor = bool("dynamic_color", "Dynamic color (low to high)", false);
+        private final Setting colorLow = color("color_low", "Low color", 0xFFFF5555);
+        private final Setting colorHigh = color("color_high", "High color", 0xFF55FF55);
+        private final Setting bg = bool("background", "Background", false);
+        private final Setting bgColor = color("bg_color", "Background color", 0x6F000000);
+        private final Setting border = bool("border", "Border", false);
+        private final Setting borderColor = color("border_color", "Border color", 0xFFFFFFFF);
+        private final Setting borderThickness = num("border_thickness", "Border thickness", 1, 3, 0, 1);
+        private final Setting srcMelee = bool("src_melee", "Track melee attack cooldown", true);
+        private final Setting srcCooldown = bool("src_cooldown", "Track held item cooldown (pearls, shields, ...)", false);
+        private final Setting srcBow = bool("src_bow", "Track bow draw", false);
+        private final Setting srcConsumable = bool("src_consumable", "Track eating / drinking / crossbow", false);
+        private final Setting soundReady = bool("sound_ready", "Sound when an attack is ready", false);
+        private final Setting soundFull = bool("sound_full", "Sound when a bow is fully drawn", false);
+        private boolean wasReady, wasFull;
         AttackIndicator() { super("attack_indicator", "Attack Indicator", "HUD", Items.IRON_SWORD); }
         @Override public boolean isHud() { return true; }
-        @Override public int defaultX(Minecraft c, int sw, int sh) { return sw / 2 - 8; }
-        @Override public int defaultY(Minecraft c, int sw, int sh) { return sh / 2 + 9; }
-        @Override public int hudW(Minecraft c) { return 16; }
-        @Override public int hudH(Minecraft c) { return 4; }
-        /** Draws vanilla's own attack indicator (same pixels as the game's), movable like any HUD element. */
+        @Override public int defaultX(Minecraft c, int sw, int sh) { return sw / 2 - 12; }
+        @Override public int defaultY(Minecraft c, int sw, int sh) { return sh / 2 - 1; }
+        @Override public int hudW(Minecraft c) { return IndicatorRenderer.BOX; }
+        @Override public int hudH(Minecraft c) { return IndicatorRenderer.BOX; }
+        /** Vanilla bar, hotbar-style square, thin progress bar or dot; tracks melee, item cooldowns, bow and food. Movable like any HUD element. */
         @Override public void render(GuiGraphicsExtractor ctx, Minecraft c) {
+            float[] st = com.blairdash.blueclient.features.CrosshairOverlay.indicatorState(c, srcMelee.b, srcCooldown.b, srcBow.b, srcConsumable.b);
+            boolean ready = st[1] > 0f, full = st[0] >= 1f && st[2] == 2f;
+            if (soundReady.b && ready && !wasReady) com.blairdash.blueclient.features.CrosshairOverlay.playPing(c);
+            if (soundFull.b && full && !wasFull) com.blairdash.blueclient.features.CrosshairOverlay.playPing(c);
+            wasReady = ready; wasFull = full;
             int sw = ctx.guiWidth(), sh = ctx.guiHeight();
-            com.blairdash.blueclient.features.CrosshairOverlay.drawVanillaIndicator(ctx, c, x(c, sw, sh), y(c, sw, sh));
+            int x = x(c, sw, sh), y = y(c, sw, sh);
+            Draw.crosshair(ctx, IndicatorRenderer.build(this, x, y, st[0], ready, (int) st[2]), true);
+            if (showItem.b && st[0] >= 0f && c.player != null) ctx.item(c.player.getMainHandItem(), x + 4, y + 4);
         }
     }
 
@@ -298,25 +327,69 @@ public final class VisualMods {
     // ---- Shulker preview ---------------------------------------------------
     static final class ShulkerPreview extends BlueMod {
         private static boolean hooked;
+        // modeled on ShulkerBoxTooltip: key = compact preview, Alt + key = every stack in its slot, box color, other containers, loot table
+        private final Setting show = choice("show", "Show preview", 0, "Hold preview key", "Always");
+        private final Setting full = choice("full", "Full layout (stacks in their slots)", 0, "Hold Alt + preview key", "Always", "Never");
+        private final Setting colored = bool("colored", "Match the shulker box color", true);
+        private final Setting others = bool("others", "Preview other containers (chests, barrels, ...)", true);
+        private final Setting loot = bool("loot", "Show loot table name", false);
+        // the preview key is a normal key binding (default Shift): rebind it in Options > Controls > Blue Client
+        private final net.minecraft.client.KeyMapping previewKey = HudMods.key("shulker_preview", com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT);
+        private static int dyeRgb(net.minecraft.world.item.DyeColor d) {
+            int[] c = { 0xF9FFFE, 0xF9801D, 0xC74EBD, 0x3AB3DA, 0xFED83D, 0x80C71F, 0xF38BAA, 0x474F52, 0x9D9D97, 0x169C9C, 0x8932B8, 0x3C44AA, 0x835432, 0x5E7C16, 0xB02E26, 0x1D1D21 };
+            return c[Math.max(0, Math.min(15, d.getId()))];
+        }
         ShulkerPreview() {
             super("shulker_preview", "Shulker Preview", "UTILITY", Items.SHULKER_BOX);
             if (!hooked) {
                 hooked = true;
                 net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, type, lines) -> {
                     BlueMod m = VisualMods.active("shulker_preview");
-                    if (m == null) return;
-                    ItemContainerContents cc = stack.get(DataComponents.CONTAINER);
-                    if (cc == null) return;
-                    java.util.List<ItemStack> items = new ArrayList<>();
-                    for (ItemStack s : cc.nonEmptyItemCopyStream().toList()) if (!s.isEmpty()) items.add(s);
-                    if (items.isEmpty()) return;
-                    try {
-                        // the grid replaces vanilla's text list of contents
-                        lines.removeIf(l -> l.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().startsWith("container.shulkerBox"));
-                        lines.add(TipLines.box(items));
-                    } catch (UnsupportedOperationException ignored) { }
+                    if (!(m instanceof ShulkerPreview sp)) return;
+                    sp.decorate(stack, lines);
                 });
             }
         }
+
+        private void decorate(ItemStack stack, java.util.List<Component> lines) {
+            ItemContainerContents cc = stack.get(DataComponents.CONTAINER);
+            if (cc == null) return;
+            net.minecraft.world.level.block.ShulkerBoxBlock box = stack.getItem() instanceof net.minecraft.world.item.BlockItem bi && bi.getBlock() instanceof net.minecraft.world.level.block.ShulkerBoxBlock sb ? sb : null;
+            if (box == null && !others.b) return;
+            boolean shift = com.blairdash.blueclient.mods.Keys.held(previewKey), alt = com.blairdash.blueclient.mods.Keys.alt();
+            if (show.idx == 0 && !shift) return;
+            boolean fullLayout = full.idx == 1 || (full.idx == 0 && shift && alt);
+
+            java.util.List<ItemStack> items = new ArrayList<>();
+            boolean any = false;
+            if (fullLayout) {
+                cc.allItemsCopyStream().forEach(items::add);
+                int slots = Math.max(box != null ? 27 : 9, (items.size() + 8) / 9 * 9);
+                while (items.size() < slots) items.add(ItemStack.EMPTY);
+                for (ItemStack s : items) if (!s.isEmpty()) { any = true; break; }
+            } else {
+                for (ItemStack s : cc.nonEmptyItemCopyStream().toList()) if (!s.isEmpty()) items.add(s);
+                any = !items.isEmpty();
+            }
+            if (!any) return;
+
+            int rgb = -1;
+            if (colored.b && box != null) {
+                net.minecraft.world.item.DyeColor dye = box.getColor();
+                rgb = dye != null ? dyeRgb(dye) : 0x8A4FB5; // undyed shulker boxes are purple
+            }
+            try {
+                // the grid replaces vanilla's text list of contents
+                lines.removeIf(l -> l.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().startsWith("container.shulkerBox"));
+                lines.add(TipLines.box(items, rgb));
+                if (loot.b) {
+                    var lt = stack.get(DataComponents.CONTAINER_LOOT);
+                    if (lt != null) lines.add(Component.literal("Loot table: " + lt.lootTable().identifier()).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+                }
+            } catch (UnsupportedOperationException ignored) { }
+        }
     }
 }
+
+
+

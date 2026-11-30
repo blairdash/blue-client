@@ -1,0 +1,35 @@
+{
+  "required": true,
+  "package": "com.blairdash.blueclient.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "InGameHudMixin",
+    "SessionAccessor",
+    "SelfNametagMixin",
+    "SelfNametagIconMixin",
+    "TextDisplayIconMixin",
+    "TabListIconMixin", "TextBadgeMixin",
+    "WindowTitleMixin",
+    "ClientBrandMixin",
+    "TitleScreenBrandMixin",
+    "TitleScreenReplaceMixin",
+    "GameMenuScreenMixin",
+    "BossBarHudArmorMixin",
+    "SubtitlesHudArmorMixin",
+    "ScreenThemeBackgroundMixin",
+    "MouseMixin",
+    "LowFireMixin",
+    "LowShieldMixin",
+    "ZoomFovMixin",
+    "FreelookEntityMixin",
+    "FreelookCameraMixin",
+    "FullbrightMixin",
+    "NoHurtCamMixin",
+    "HitboxOptionsMixin", "HitboxEntityTrackMixin",
+    "ChatTimestampMixin",
+    "HideScoreboardMixin",
+    "ClientTickEndMixin",
+    "CapeMixin"
+  ]
+}
+

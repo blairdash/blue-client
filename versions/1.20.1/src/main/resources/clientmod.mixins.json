@@ -13,6 +13,10 @@
     "ClientBrandMixin",
     "TitleScreenBrandMixin",
     "TitleScreenReplaceMixin",
+    "GameMenuScreenMixin",
+    "BossBarHudArmorMixin",
+    "SubtitlesHudArmorMixin",
+    "ClickableWidgetHeight",
     "ScreenThemeBackgroundMixin",
     "MouseMixin",
     "LowFireMixin",
@@ -32,3 +36,5 @@
     "defaultRequire": 0
   }
 }
+
+

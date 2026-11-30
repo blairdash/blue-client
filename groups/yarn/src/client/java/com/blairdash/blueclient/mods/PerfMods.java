@@ -19,6 +19,14 @@ final class PerfMods {
         private final Setting occlusion = bool("occlusion", "Hide entities behind walls", true);
         private final Setting occMin = num("occ_min", "Wall check starts at (blocks)", 4, 32, 0, 8);
         private final Setting particleDist = num("particle_dist", "Particle distance (0 = off)", 0, 64, 0, 32);
+        private final Setting budget = bool("budget", "Dynamic entity budget (stands, frames, items)", true);
+        private final Setting budgetMax = num("budget_max", "Max stands/frames/items drawn per frame", 50, 2000, 0, 400);
+        private final Setting labelDist = num("label_dist", "Hide name tags beyond (0 = off)", 0, 128, 0, 48);
+        private final Setting detailDist = num("detail_dist", "Hide armor/held items beyond (0 = off)", 0, 128, 0, 32);
+        private final Setting particleBudget = num("particle_budget", "Max new particles per tick (0 = off)", 0, 2000, 0, 500);
+        private final Setting particleBehind = bool("particle_behind", "Skip far particles behind you", true);
+        private final Setting hideFoliage = bool("hide_foliage", "Hide foliage (leaves, grass, flowers)", false);
+        private final Setting hidePortals = bool("hide_portals", "Hide end portals / gateways", false);
         private final Setting shadows = bool("shadows", "No entity shadows", true);
         private final Setting vsync = bool("vsync", "Turn VSync off", true);
         private final Setting unlimited = bool("unlimited", "Unlimited FPS", true);
@@ -31,7 +39,7 @@ final class PerfMods {
 
         FpsBoost() { super("fps_boost", "FPS Boost", "UTILITY", Items.REDSTONE_TORCH); enabled = true; }
 
-        @Override public void tick(MinecraftClient c) { apply(c); }
+        @Override public void tick(MinecraftClient c) { apply(c); PerfFlags.update(this, c); }
         @Override public void tickMenu(MinecraftClient c) { apply(c); }
 
         private void apply(MinecraftClient c) {

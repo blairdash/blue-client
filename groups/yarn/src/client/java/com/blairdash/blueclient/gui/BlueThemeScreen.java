@@ -23,16 +23,16 @@ public class BlueThemeScreen extends Screen {
     @Override
     public void render(DrawContext c, int mx, int my, float delta) {
         parent.render(c, -1, -1, delta);
-        c.fill(0, 0, width, height, 0xAA05070D);
+        c.fill(0, 0, width + 4, height + 4, 0xAA05070D);
         int x = px(), y = py();
         Ui.card(c, x, y, pw(), ph(), 8, Ui.PANEL, Ui.PANEL_EDGE);
         Ui.text(c, textRenderer, "Select Theme", x + 20, y + 18, Ui.TEXT);
 
         boolean gh = Ui.inside(mx, my, x + pw() - 56, y + 12, 18, 18), xh = Ui.inside(mx, my, x + pw() - 32, y + 12, 18, 18);
         Ui.rrect(c, x + pw() - 56, y + 12, 18, 18, 4, gh ? Ui.CARD_HOVER : Ui.CARD);
-        Ui.label(c, textRenderer, "*", x + pw() - 56, y + 12, 18, 18, Ui.TEXT);
+        Ui.icon(c, "settings", x + pw() - 56 + 3, y + 12 + 3, 12);
         Ui.rrect(c, x + pw() - 32, y + 12, 18, 18, 4, xh ? Ui.BAD : Ui.CARD);
-        Ui.label(c, textRenderer, "x", x + pw() - 32, y + 12, 18, 18, Ui.TEXT);
+        Ui.icon(c, "x", x + pw() - 32 + 3, y + 12 + 3, 12);
 
         Ui.text(c, textRenderer, "Themes (" + BlueMenuConfig.THEMES.length + ")", x + 20, y + 44, Ui.MUTED);
         int active = BlueMenuConfig.theme();
@@ -47,16 +47,22 @@ public class BlueThemeScreen extends Screen {
         Ui.text(c, textRenderer, "Active: " + BlueMenuConfig.THEMES[active], x + 20, y + ph() - 22, Ui.TEXT);
 
         if (settings) {
-            c.fill(0, 0, width, height, 0x88000000);
-            int sw = 300, sh = 140, sx = (width - sw) / 2, sy = (height - sh) / 2;
+            c.fill(0, 0, width + 4, height + 4, 0x88000000);
+            int sw = 300, sh = 196, sx = (width - sw) / 2, sy = (height - sh) / 2;
             Ui.card(c, sx, sy, sw, sh, 8, Ui.PANEL, Ui.PANEL_EDGE);
             Ui.text(c, textRenderer, "Settings", sx + 16, sy + 14, Ui.TEXT);
             Ui.text(c, textRenderer, "Main Menu Style", sx + 16, sy + 36, Ui.TEXT);
             radio(c, mx, my, sx + 16, sy + 54, "Blue Client", "The Blue Client main menu", BlueMenuConfig.blueMenu());
             radio(c, mx, my, sx + 16, sy + 86, "Vanilla", "The normal Minecraft title screen", !BlueMenuConfig.blueMenu());
+            Ui.text(c, textRenderer, "Accent Color", sx + 16, sy + 124, Ui.TEXT);
+            for (int ai = 0; ai < BlueMenuConfig.ACCENTS.length; ai++) {
+                int ax = sx + 16 + ai * 34, ay = sy + 142; boolean sel = BlueMenuConfig.accent() == BlueMenuConfig.ACCENTS[ai];
+                if (sel) Ui.rrect(c, ax - 3, ay - 3, 30, 30, 8, 0xFFFFFFFF);
+                Ui.rrect(c, ax, ay, 24, 24, 6, 0xFF000000 | BlueMenuConfig.ACCENTS[ai]);
+            }
             boolean ch = Ui.inside(mx, my, sx + sw - 30, sy + 10, 18, 18);
             Ui.rrect(c, sx + sw - 30, sy + 10, 18, 18, 4, ch ? Ui.BAD : Ui.CARD);
-            Ui.label(c, textRenderer, "x", sx + sw - 30, sy + 10, 18, 18, Ui.TEXT);
+            Ui.icon(c, "x", sx + sw - 30 + 3, sy + 10 + 3, 12);
         }
     }
 
@@ -74,9 +80,10 @@ public class BlueThemeScreen extends Screen {
         double mx = click.x(), my = click.y();
         int x = px(), y = py();
         if (settings) {
-            int sw = 300, sh = 140, sx = (width - sw) / 2, sy = (height - sh) / 2;
+            int sw = 300, sh = 196, sx = (width - sw) / 2, sy = (height - sh) / 2;
             if (Ui.inside(mx, my, sx + sw - 30, sy + 10, 18, 18) || !Ui.inside(mx, my, sx, sy, sw, sh)) { settings = false; return true; }
             if (Ui.inside(mx, my, sx + 16, sy + 54, 268, 28)) { boolean wasVanilla = !BlueMenuConfig.blueMenu(); BlueMenuConfig.setBlueMenu(true); if (wasVanilla) { client.setScreen(new BlueTitleScreen()); return true; } }
+            for (int ai = 0; ai < BlueMenuConfig.ACCENTS.length; ai++) if (Ui.inside(mx, my, sx + 16 + ai * 34, sy + 142, 24, 24)) { BlueMenuConfig.setAccent(BlueMenuConfig.ACCENTS[ai]); return true; }
             if (Ui.inside(mx, my, sx + 16, sy + 86, 268, 28)) { BlueMenuConfig.setBlueMenu(false); client.setScreen(new net.minecraft.client.gui.screen.TitleScreen()); return true; }
             return true;
         }

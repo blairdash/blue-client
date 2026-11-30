@@ -1,0 +1,47 @@
+package com.blairdash.blueclient.gui;
+
+import com.blairdash.blueclient.BlueClientInit;
+import com.blairdash.blueclient.CrosshairConfigStorage;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** One unbound "Toggle <mod>" key per mod in the menu, shown under Controls. Bind any of them to switch that mod on/off. */
+public final class ModKeybinds {
+    private ModKeybinds() { }
+
+    private static final Map<KeyBinding, ModEntry> BINDS = new LinkedHashMap<>();
+    private static final java.util.Set<String> LABELS = new java.util.HashSet<>();
+
+    public static void register() {
+        try {
+            for (ModEntry e : ModRegistry.create()) {
+                String label = "Toggle " + e.name.replaceAll("\\s*\\((hold|press)[^)]*\\)", "").trim();
+                if (!LABELS.add(label)) continue;
+                KeyBinding kb = KeyBindingHelper.registerKeyBinding(
+                        new KeyBinding(label, InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, BlueClientInit.CATEGORY));
+                BINDS.put(kb, e);
+            }
+        } catch (Throwable t) { System.err.println("[clientmod] mod keybinds: " + t); }
+    }
+
+    public static void tick(MinecraftClient c) {
+        for (Map.Entry<KeyBinding, ModEntry> en : BINDS.entrySet()) {
+            boolean fired = false;
+            while (en.getKey().wasPressed()) fired = !fired;   // an even number of presses in one tick cancels out
+            if (!fired || c.currentScreen != null) continue;
+            ModEntry e = en.getValue();
+            boolean now = !e.enabled.get();
+            e.setEnabled.accept(now);
+            try { CrosshairConfigStorage.save(); } catch (Throwable ignored) { }
+            if (c.player != null) c.player.sendMessage(Text.literal(e.name.replaceAll("\\s*\\((hold|press)[^)]*\\)", "") + ": " + (now ? "ON" : "OFF")), true);
+        }
+    }
+}
+

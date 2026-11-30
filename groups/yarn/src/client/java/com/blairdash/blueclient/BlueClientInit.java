@@ -61,7 +61,7 @@ public class BlueClientInit implements ClientModInitializer {
         freelookKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.clientmod.freelook",
                 InputUtil.Type.KEYSYM,
-                342,
+                GLFW.GLFW_KEY_V,
                 CATEGORY));
 
         PvpStats.register();
@@ -84,6 +84,7 @@ public class BlueClientInit implements ClientModInitializer {
 
         HudRenderCallback.EVENT.register((drawContext, tickDelta) -> {
             MinecraftClient client = MinecraftClient.getInstance();
+            com.blairdash.blueclient.mods.PerfFlags.frame();
             if (ModConfig.cpsFpsHudEnabled) CpsFpsHud.render(drawContext, client);
             if (ModConfig.coordinatesHudEnabled) CoordinatesHud.render(drawContext, client);
             if (ModConfig.potionHudEnabled) PotionHud.render(drawContext, client);
@@ -134,7 +135,7 @@ public class BlueClientInit implements ClientModInitializer {
             java.nio.file.Files.write(doneFile, handled);
         } catch (Throwable t) { System.err.println("[clientmod] auto bind: " + t); }
     }
-    /** One-time: players who still have the old default (V) get Freelook moved to Left Alt. */
+    /** One-time: Left Alt did not work reliably for Freelook, so players moved there get V back (rebindable in Controls). */
     private static boolean freelookMigrated;
     private static void migrateFreelookKey(MinecraftClient client) {
         if (freelookMigrated || freelookKey == null || client.options == null) return;
@@ -142,10 +143,10 @@ public class BlueClientInit implements ClientModInitializer {
         try {
             String base = System.getenv("LOCALAPPDATA");
             java.nio.file.Path dir = base != null ? java.nio.file.Path.of(base, "BlueClient") : java.nio.file.Path.of(System.getProperty("user.home"), ".blueclient");
-            java.nio.file.Path flag = dir.resolve("freelook-leftalt.flag");
+            java.nio.file.Path flag = dir.resolve("freelook-v-restored.flag");
             if (java.nio.file.Files.exists(flag)) return;
-            if ("key.keyboard.v".equals(freelookKey.getBoundKeyTranslationKey())) {
-                freelookKey.setBoundKey(InputUtil.Type.KEYSYM.createFromCode(342));
+            if ("key.keyboard.left.alt".equals(freelookKey.getBoundKeyTranslationKey())) {
+                freelookKey.setBoundKey(InputUtil.Type.KEYSYM.createFromCode(GLFW.GLFW_KEY_V));
                 KeyBinding.updateKeysByCode();
                 client.options.write();
             }
@@ -154,3 +155,4 @@ public class BlueClientInit implements ClientModInitializer {
         } catch (Throwable t) { System.err.println("[clientmod] freelook key migration: " + t); }
     }
 }
+

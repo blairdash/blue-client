@@ -13,6 +13,9 @@
     "ClientBrandMixin",
     "TitleScreenBrandMixin",
     "TitleScreenReplaceMixin",
+    "GameMenuScreenMixin",
+    "BossBarHudArmorMixin",
+    "SubtitlesHudArmorMixin",
     "ScreenThemeBackgroundMixin",
     "MouseMixin",
     "LowFireMixin",
@@ -29,3 +32,4 @@
     "CapeMixin"
   ]
 }
+

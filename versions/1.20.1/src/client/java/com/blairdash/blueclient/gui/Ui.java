@@ -103,8 +103,14 @@ final class Ui {
     static final int SELECTED = 0xFF17233F;     // active rail/profile row
     static final int FIELD = 0xFF0B0E17;        // --bg
     static final int TRACK_OFF = 0xFF232C47;
-    static final int ACCENT = 0xFF3D8BFF;       // --accent
-    static final int ACCENT_DARK = 0xFF2A6FE0;  // --accent2
+    static int ACCENT = 0xFF3D8BFF;       // --accent
+    static int ACCENT_DARK = 0xFF2A6FE0;  // --accent2
+    static { applyAccent(); }
+    static void applyAccent() {
+        int a = BlueMenuConfig.accent() & 0xFFFFFF;
+        ACCENT = 0xFF000000 | a;
+        ACCENT_DARK = 0xFF000000 | ((int) (((a >> 16) & 255) * 0.85) << 16) | ((int) (((a >> 8) & 255) * 0.85) << 8) | (int) ((a & 255) * 0.85);
+    }
     static final int GOOD = 0xFF2FD27A;         // --good
     static final int GOOD_HOVER = 0xFF4BE08F;
     static final int BAD = 0xFFFF6B6B;          // --bad

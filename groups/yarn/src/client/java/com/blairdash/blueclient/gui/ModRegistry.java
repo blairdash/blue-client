@@ -56,7 +56,7 @@ final class ModRegistry {
                 () -> ModConfig.toggleSneak, v -> ModConfig.toggleSneak = v, parent -> new GenericOptionsScreen(parent, com.blairdash.blueclient.mods.ModManager.get("move_opts"))));
         list.add(new ModEntry("Toggle Status", HUD, new ItemStack(Items.OAK_SIGN),
                 () -> ModConfig.infoEnabled[6], v -> ModConfig.infoEnabled[6] = v, parent -> new GenericOptionsScreen(parent, com.blairdash.blueclient.mods.ModManager.get("hudstyle_opts"))));
-        list.add(new ModEntry("Freelook (hold V)", MECHANIC, new ItemStack(Items.ENDER_EYE),
+        list.add(new ModEntry("Freelook", MECHANIC, new ItemStack(Items.ENDER_EYE),
                 () -> ModConfig.freelookEnabled, v -> ModConfig.freelookEnabled = v, parent -> new GenericOptionsScreen(parent, com.blairdash.blueclient.mods.ModManager.get("freelook_opts"))));
         list.add(new ModEntry("Hitboxes", VISUAL, new ItemStack(Items.BARRIER),
                 () -> ModConfig.hitboxesEnabled, v -> ModConfig.hitboxesEnabled = v, parent -> new GenericOptionsScreen(parent, com.blairdash.blueclient.mods.ModManager.get("hitbox_opts"))));
@@ -131,3 +131,4 @@ final class ModRegistry {
         return out.toArray(new String[0]);
     }
 }
+

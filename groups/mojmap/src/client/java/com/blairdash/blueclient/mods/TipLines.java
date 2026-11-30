@@ -25,7 +25,7 @@ public final class TipLines {
     private static int next;
 
     private record Food(int nutrition, float saturation) { }
-    private record Box(List<ItemStack> items) { }
+    private record Box(List<ItemStack> items, int color) { }
 
     private static String markText(Object payload) {
         synchronized (PAY) {
@@ -49,7 +49,7 @@ public final class TipLines {
     private static String hungerText(Food f) { int b = (int) Math.ceil(Math.abs(f.nutrition) / 2f); return b > 10 ? "x" + (f.nutrition < 0 ? -b : b) : null; }
     private static int satBars(Food f) { int b = (int) Math.ceil(Math.abs(f.saturation) / 2f); return b > 10 || b == 0 ? 1 : b; }
     private static String satText(Food f) { int b = (int) Math.ceil(Math.abs(f.saturation) / 2f); return b > 10 || b == 0 ? "x" + (f.saturation < 0 ? -b : b) : null; }
-    private static int boxRows(Box b) { return Math.max(1, Math.min(3, (b.items.size() + 8) / 9)); }
+    private static int boxRows(Box b) { return Math.max(1, Math.min(6, (b.items.size() + 8) / 9)); }
 
     private static int heightOf(Object p) {
         if (p instanceof Food) return 9 + 1 + 7 + 3;
@@ -115,22 +115,36 @@ public final class TipLines {
 
     private static void drawBox(Font tr, int x, int y, GuiGraphicsExtractor ctx, Box b) {
         int rows = boxRows(b);
+        int border = 0xFF373737, inner = 0xFF8B8B8B;
+        if (b.color >= 0) { // tint the slots with the box color, like the reference mod
+            border = 0xFF000000 | tint(b.color, 0.35f, 0x000000);
+            inner = 0xFF000000 | tint(b.color, 0.45f, 0xB0B0B0);
+        }
         for (int r = 0; r < rows; r++)
             for (int c = 0; c < 9; c++) {
                 int sx = x + c * 18, sy = y + 1 + r * 18;
-                ctx.fill(sx, sy, sx + 18, sy + 18, 0xFF373737);
-                ctx.fill(sx + 1, sy + 1, sx + 17, sy + 17, 0xFF8B8B8B);
+                ctx.fill(sx, sy, sx + 18, sy + 18, border);
+                ctx.fill(sx + 1, sy + 1, sx + 17, sy + 17, inner);
             }
-        for (int i = 0; i < b.items.size() && i < 27; i++) {
+        for (int i = 0; i < b.items.size() && i < 54; i++) {
             ItemStack s = b.items.get(i);
+            if (s.isEmpty()) continue;
             int sx = x + (i % 9) * 18 + 1, sy = y + 2 + (i / 9) * 18;
             ctx.item(s, sx, sy);
             ctx.itemDecorations(tr, s, sx, sy);
         }
     }
 
+    /** Mixes {@code rgb} with {@code base} (amount = how much of rgb), both 0xRRGGBB. */
+    private static int tint(int rgb, float amount, int base) {
+        int r = Math.round(((rgb >> 16) & 0xFF) * amount + ((base >> 16) & 0xFF) * (1 - amount));
+        int g = Math.round(((rgb >> 8) & 0xFF) * amount + ((base >> 8) & 0xFF) * (1 - amount));
+        int bl = Math.round((rgb & 0xFF) * amount + (base & 0xFF) * (1 - amount));
+        return (r << 16) | (g << 8) | bl;
+    }
     public static Component food(int nutrition, float saturation) { return Component.literal(markText(new Food(nutrition, saturation))); }
-    public static Component box(List<ItemStack> items) { return Component.literal(markText(new Box(new java.util.ArrayList<>(items)))); }
+    public static Component box(List<ItemStack> items) { return box(items, -1); }
+    public static Component box(List<ItemStack> items, int rgb) { return Component.literal(markText(new Box(new java.util.ArrayList<>(items), rgb))); }
 
     /** Called by the mixin for every text line that becomes a tooltip component. */
     public static ClientTooltipComponent resolve(FormattedCharSequence text) {
@@ -159,3 +173,4 @@ public final class TipLines {
         }
     }
 }
+

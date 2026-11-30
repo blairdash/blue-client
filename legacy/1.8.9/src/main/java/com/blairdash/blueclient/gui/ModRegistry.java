@@ -40,7 +40,7 @@ final class ModRegistry {
                 () -> ModConfig.potionHudEnabled, v -> ModConfig.potionHudEnabled = v, HudPositionScreen::new));
 
         list.add(new ModEntry("Armor HUD", HUD, new ItemStack(Items.diamond_chestplate),
-                () -> ModConfig.armorHudEnabled, v -> ModConfig.armorHudEnabled = v, HudPositionScreen::new));
+                () -> ModConfig.armorHudEnabled, v -> ModConfig.armorHudEnabled = v, ArmorOptionsScreen::new));
 
         list.add(new ModEntry("Keystrokes", HUD, new ItemStack(Item.getItemFromBlock(Blocks.stone_button)),
                 () -> ModConfig.keystrokesEnabled, v -> ModConfig.keystrokesEnabled = v, HudPositionScreen::new));
@@ -112,6 +112,8 @@ final class ModRegistry {
                     }
                     return new SliderOptionsScreen(parent, m.name, cs);
                 };
+            } else if (m.id.equals("nick_hider")) {
+                opts = NickNameScreen::new;
             } else if (m.hasPosition()) {
                 opts = HudLayoutScreen::new;
             }
@@ -121,3 +123,4 @@ final class ModRegistry {
         return list;
     }
 }
+

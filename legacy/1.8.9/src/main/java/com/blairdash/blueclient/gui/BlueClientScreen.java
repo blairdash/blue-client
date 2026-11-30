@@ -131,6 +131,7 @@ public class BlueClientScreen extends GuiScreen {
         return new int[] { contentX() + contentW() - w, bodyTop() + 6, w, 16 };
     }
 
+    private int[] importBounds() { return new int[] { sx() + 8, py() + ph() - 66, SIDEBAR_W - 16, 16 }; }
     private int[] saveProfileBounds() { return new int[] { sx() + 8, py() + ph() - 46, SIDEBAR_W - 16, 16 }; }
     private int[] hudLayoutBounds() { return new int[] { sx() + 8, py() + ph() - 26, SIDEBAR_W - 16, 18 }; }
 
@@ -141,13 +142,13 @@ public class BlueClientScreen extends GuiScreen {
 
     private int profileRowY(int i) { return bodyTop() + 22 + i * 19; }
 
-    private int maxProfileRows() { return Math.max(1, (py() + ph() - 56 - (bodyTop() + 22)) / 19); }
+    private int maxProfileRows() { return Math.max(1, (py() + ph() - 76 - (bodyTop() + 22)) / 19); }
 
     // --- render ---------------------------------------------------------
 
     @Override
     public void drawScreen(int rawMx, int rawMy, float partialTicks) {
-        Ui.fill(0, 0, width, height, Ui.DIM);
+        Ui.fill(0, 0, width + 4, height + 4, Ui.DIM);
 
         int uiS = uiScale();
         float k = uiS / (float) gs();
@@ -183,7 +184,7 @@ public class BlueClientScreen extends GuiScreen {
         int[] cb = closeBounds();
         boolean hover = Ui.inside(mx, my, cb[0], cb[1], cb[2], cb[3]);
         if (hover) Ui.rrect(cb[0], cb[1], cb[2], cb[3], 9, 0xFFD9435A);
-        Ui.label(fr(), "X", cb[0], cb[1], cb[2], cb[3], hover ? 0xFFFFFFFF : Ui.MUTED);
+        Ui.icon("x", cb[0] + (cb[2] - 12) / 2, cb[1] + (cb[3] - 12) / 2, 12);
     }
 
     private void renderRail(int mx, int my) {
@@ -244,9 +245,14 @@ public class BlueClientScreen extends GuiScreen {
             if (deletable) {
                 int dx = px + SIDEBAR_W - 6 - 14;
                 boolean dh = Ui.inside(mx, my, dx, y, 14, 17);
-                Ui.text(fr(), "x", dx + 4, y + 5, dh ? Ui.BAD_HOVER : Ui.MUTED);
+                Ui.icon("x", dx + 2, y + 3, 10);
             }
         }
+
+        int[] ib = importBounds();
+        boolean h0 = Ui.inside(mx, my, ib[0], ib[1], ib[2], ib[3]);
+        Ui.card(ib[0], ib[1], ib[2], ib[3], 8, h0 ? Ui.CARD_HOVER : Ui.CARD, Ui.PANEL_EDGE);
+        Ui.label(fr(), "IMPORT CLIENT", ib[0], ib[1], ib[2], ib[3], Ui.MUTED);
 
         int[] sp = saveProfileBounds();
         boolean h1 = Ui.inside(mx, my, sp[0], sp[1], sp[2], sp[3]);
@@ -337,7 +343,7 @@ public class BlueClientScreen extends GuiScreen {
     }
 
     private void renderNamePrompt() {
-        Ui.fill(0, 0, uw(), uh(), 0x99000000);
+        Ui.fill(0, 0, uw() + 4, uh() + 4, 0x99000000);
         int w = 240, h = 74, x = (uw() - w) / 2, y = (uh() - h) / 2;
         Ui.card(x - 1, y - 1, w + 2, h + 2, 14, 0xFF111624, Ui.PANEL_EDGE);
         Ui.text(fr(), "NEW PROFILE NAME", x + 10, y + 9, Ui.MUTED);
@@ -380,6 +386,8 @@ public class BlueClientScreen extends GuiScreen {
             profiles = ConfigStorage.listProfiles();
             return;
         }
+        int[] imp = importBounds();
+        if (Ui.inside(mx, my, imp[0], imp[1], imp[2], imp[3])) { this.mc.displayGuiScreen(new ImportClientsScreen(this)); return; }
         int[] sp = saveProfileBounds();
         if (Ui.inside(mx, my, sp[0], sp[1], sp[2], sp[3])) { naming = true; nameBuffer = ""; return; }
         int[] hb = hudLayoutBounds();

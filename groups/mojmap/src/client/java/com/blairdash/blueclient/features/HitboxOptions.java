@@ -28,7 +28,16 @@ public final class HitboxOptions {
 
     public static int color(Entity entity) {
         String category = category(entity);
+        if (canHit(entity)) return LegacyOptions.s("hitbox_opts", "hit_color").color;
         return category == null ? 0xFFFFFFFF : LegacyOptions.s("hitbox_opts", category + "_color").color;
+    }
+
+    /** True for an enemy (player or hostile mob) that is under the crosshair, i.e. one you can hit right now. */
+    private static boolean canHit(Entity entity) {
+        if (!(entity instanceof Player) && !(entity instanceof Enemy)) return false;
+        if (!LegacyOptions.s("hitbox_opts", "hit_tint").b) return false;
+        net.minecraft.client.Minecraft c = net.minecraft.client.Minecraft.getInstance();
+        return c.hitResult instanceof net.minecraft.world.phys.EntityHitResult h && h.getEntity() == entity;
     }
 
     public static float thickness() { return (float) LegacyOptions.s("hitbox_opts", "thickness").n; }

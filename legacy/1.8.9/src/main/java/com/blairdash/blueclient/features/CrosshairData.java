@@ -23,7 +23,8 @@ public final class CrosshairData {
     private CrosshairData() { }
 
     public static final int BOOL = 0, NUM = 1, CHOICE = 2, COLOR = 3;
-    public static final String[] SHAPES = { "Cross", "Circle", "Circle + dot", "Square", "Triangle", "Arrow" };
+    public static final String[] SHAPES = { "Cross", "Circle", "Circle + dot", "Square", "Triangle", "Arrow", "X", "Dot" };
+    public static final String[] SCALE_MODES = { "Custom (scale slider)", "Small", "Normal", "Large", "Auto (follows GUI scale)" };
     public static final String[] PREFIX = { "", "friendly_", "enemy_" };
     public static final int[] PALETTE = { 0xFFFFFFFF, 0xFF3D8BFF, 0xFF55FFFF, 0xFF55FF55, 0xFFFFFF55, 0xFFFFAA00, 0xFFFF5555, 0xFFFF55FF, 0xFFAA55FF, 0xFFAAAAAA, 0xFF000000 };
     public static final int MAX_GRID = 63;
@@ -48,6 +49,8 @@ public final class CrosshairData {
         d("dyn_attack", NUM, 0, 0, 12);
         d("custom_scale", NUM, 1, 0.5, 8);
         d("grid_size", NUM, 15, 5, 63);
+        d("health_shift", BOOL, 0, 0, 1);
+        d("health_threshold", NUM, 5, 1, 20);
         d("editor_cell", NUM, 10, 6, 40);
         for (int p = 0; p < 3; p++) {
             String x = PREFIX[p];
@@ -64,6 +67,14 @@ public final class CrosshairData {
             d(x + "outline_color", COLOR, 0xFF000000L, 0, 0);
             d(x + "outline_thickness", NUM, 1, 1, 3);
             d(x + "custom", BOOL, 0, 0, 1);
+            d(x + "height", NUM, 0, 0, 40);
+            d(x + "dot_circle", BOOL, 0, 0, 1);
+            d(x + "vanilla_blending", BOOL, 1, 0, 1);
+            d(x + "dot_outline", BOOL, 0, 0, 1);
+            d(x + "dot_dynamic", BOOL, 0, 0, 1);
+            d(x + "dot_custom_color", BOOL, 0, 0, 1);
+            d(x + "dot_color", COLOR, 0xFFFFFFFFL, 0, 0);
+            d(x + "scale_mode", CHOICE, 0, 0, SCALE_MODES.length - 1);
         }
         String[] rows = { "cp", "fcp", "ecp" };
         for (String r : rows) for (int y = 0; y < MAX_GRID; y++) for (int k = 0; k < 8; k++) d(r + y + "_" + k, NUM, 0, 0, 4294967295.0);

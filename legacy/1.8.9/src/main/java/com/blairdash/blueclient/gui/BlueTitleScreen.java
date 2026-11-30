@@ -184,7 +184,7 @@ public class BlueTitleScreen extends GuiScreen {
                 boolean cur = a.username.equalsIgnoreCase(user);
                 Ui.rrect(17, rowY + 4, 8, 8, 2, cur ? Ui.GOOD : Ui.TRACK_OFF);
                 Ui.text(fontRendererObj, a.username, 30, rowY + 5, cur ? Ui.TEXT : Ui.MUTED);
-                Ui.text(fontRendererObj, "x", 12 + rw - 8 - 12, rowY + 5, Ui.MUTED);
+                Ui.icon("x", 12 + rw - 8 - 14, rowY + 3, 10);
             }
             if (!acctNote.isEmpty()) Ui.text(fontRendererObj, acctNote, 8, ry + rows * rh + 14, Ui.MUTED);
         } else if (acctLogin == null && !acctNote.isEmpty()) {
@@ -211,7 +211,7 @@ public class BlueTitleScreen extends GuiScreen {
         // theme paintbrush (top-right) -> Select Theme screen
         boolean th = Ui.inside(mx, my, uw() - 30, 8, 22, 22);
         Ui.card(uw() - 30, 8, 22, 22, 6, th ? Ui.CARD_HOVER : Ui.CARD, th ? Ui.ACCENT : Ui.PANEL_EDGE);
-        for (int i = 0; i < 9; i++) Ui.fill(uw() - 24 + i, 24 - i, uw() - 22 + i, 26 - i, i > 5 ? Ui.ACCENT : Ui.TEXT);
+        Ui.icon("paintbrush", uw() - 27, 11, 16);
         GlStateManager.popMatrix();
         Ui.res = 1;
     }
